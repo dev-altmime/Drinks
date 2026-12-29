@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vertix Spirits — V7 | Executive Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ease-morph: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-morph: 0.45s var(--ease-morph);
+      --transition-fast: 0.25s var(--ease-morph);
+
+      --bg-overlay: rgba(20, 12, 7, 0.38);
+      --glass-bg: linear-gradient(155deg, rgba(255, 248, 240, 0.22) 0%, rgba(215, 190, 165, 0.12) 55%, rgba(160, 130, 105, 0.16) 100%);
+      --glass-panel-bg: linear-gradient(160deg, rgba(255, 248, 240, 0.14) 0%, rgba(180, 150, 125, 0.08) 100%);
+      --glass-border: rgba(255, 255, 255, 0.26);
+      --glass-border-subtle: rgba(255, 255, 255, 0.14);
+      --glass-shadow:
+        0 28px 60px -12px rgba(10, 6, 3, 0.62),
+        0 10px 24px -6px rgba(10, 6, 3, 0.35),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.38);
+      --text-primary: rgba(255, 252, 248, 0.97);
+      --text-secondary: rgba(255, 244, 232, 0.80);
+      --text-muted: rgba(255, 238, 220, 0.58);
+      --icon-color: rgba(255, 248, 240, 0.90);
+      --divider-color: rgba(255, 255, 255, 0.15);
+      --highlight-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 242, 225, 0.12) 100%);
+      --highlight-border: rgba(255, 255, 255, 0.34);
+      --badge-pill-bg: rgba(255, 255, 255, 0.22);
+      --toggle-track: rgba(255, 255, 255, 0.22);
+      --toggle-knob: #fffdf9;
+      --card-bg: rgba(255, 255, 255, 0.09);
+      --card-hover: rgba(255, 255, 255, 0.16);
+      --tree-line: rgba(255, 255, 255, 0.24);
+      --top-btn-bg: rgba(255, 255, 255, 0.2);
+      --top-btn-hover: rgba(255, 255, 255, 0.32);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.24);
+      --input-bg: rgba(0, 0, 0, 0.28);
+
+      --laser-1: #ff9e00;
+      --laser-2: #ff3d71;
+      --laser-3: #00f5d4;
+      --laser-4: #a855f7;
+    }
+
+    body.night-mode {
+      --bg-overlay: rgba(5, 8, 16, 0.68);
+      --glass-bg: linear-gradient(155deg, rgba(24, 28, 44, 0.74) 0%, rgba(12, 14, 24, 0.66) 100%);
+      --glass-panel-bg: linear-gradient(160deg, rgba(18, 22, 36, 0.68) 0%, rgba(9, 11, 20, 0.62) 100%);
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-hover: rgba(255, 255, 255, 0.11);
+      --input-bg: rgba(0, 0, 0, 0.45);
+      --laser-1: #38bdf8;
+      --laser-2: #f43f5e;
+      --laser-3: #2dd4bf;
+      --laser-4: #c084fc;
+    }
+
+    @property --laser-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes laserSpin {
+      to { --laser-angle: 360deg; }
+    }
+
+    .neon-frame { position: relative; isolation: isolate; }
+    .neon-frame::after {
+      content: '';
+      position: absolute;
+      inset: -1.5px;
+      border-radius: inherit;
+      padding: 1.8px;
+      background: conic-gradient(
+        from var(--laser-angle),
+        transparent 0deg,
+        transparent 245deg,
+        var(--laser-3) 275deg,
+        var(--laser-1) 308deg,
+        var(--laser-2) 336deg,
+        var(--laser-4) 354deg,
+        transparent 360deg
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: laserSpin 5.5s linear infinite;
+      pointer-events: none;
+      z-index: 3;
+      filter: drop-shadow(0 0 8px rgba(255, 158, 0, 0.55));
+    }
+    .glass-card.neon-frame::after { animation-duration: 8s; opacity: 0.72; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      color: var(--text-primary);
+      background-color: #1c0f08;
+      display: flex;
+      padding: 18px;
+      gap: 18px;
+    }
+    html[dir="ltr"] body { font-family: 'Inter', 'Cairo', sans-serif; }
+
+    .spirits-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=2000&q=85') center/cover no-repeat;
+      transform: scale(1.04);
+      animation: ambientZoom 24s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes ambientZoom {
+      0% { transform: scale(1.02) translate3d(0, 0, 0); }
+      100% { transform: scale(1.09) translate3d(-1.2%, -0.8%, 0); }
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: var(--bg-overlay);
+      backdrop-filter: blur(1.5px);
+      pointer-events: none;
+    }
+
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(10, 7, 5, 0.58);
+      backdrop-filter: blur(14px);
+      transition: opacity 0.45s var(--ease-morph), visibility 0.45s var(--ease-morph);
+    }
+    .login-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 30px;
+      padding: 32px 28px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .login-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .login-brand h2 { font-size: 22px; font-weight: 800; }
+    .login-brand p { font-size: 12.5px; color: var(--text-muted); }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+
+    .app-shell { position: relative; z-index: 2; display: flex; align-items: stretch; gap: 18px; width: 100%; height: 100%; }
+
+    .sidebar {
+      position: relative;
+      width: 274px;
+      min-width: 274px;
+      border-radius: 28px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      padding: 16px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width var(--transition-morph), min-width var(--transition-morph), border-radius var(--transition-morph), padding var(--transition-morph);
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .sidebar.collapsed { width: 72px; min-width: 72px; border-radius: 36px; padding: 14px 10px 12px; }
+
+    .sidebar-inner { position: relative; z-index: 4; display: flex; flex-direction: column; height: 100%; overflow-y: auto; scrollbar-width: none; }
+    .sidebar-inner::-webkit-scrollbar { display: none; }
+
+    .sidebar-header { display: flex; align-items: center; gap: 12px; padding: 2px 2px 12px; margin-bottom: 4px; }
+    .sidebar.collapsed .sidebar-header { justify-content: center; gap: 0; }
+
+    .brand-toggle {
+      width: 44px; height: 44px; min-width: 44px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: var(--top-btn-bg); color: var(--text-primary);
+      display: grid; place-items: center; cursor: pointer;
+      transition: transform var(--transition-fast), background var(--transition-fast);
+    }
+    .brand-toggle:hover { background: var(--top-btn-hover); transform: scale(1.08); }
+    .sidebar.collapsed .brand-toggle svg { transform: rotate(90deg); }
+
+    .brand-meta { display: flex; flex-direction: column; white-space: nowrap; overflow: hidden; }
+    .sidebar.collapsed .brand-meta { opacity: 0; width: 0; pointer-events: none; }
+    .brand-name { font-size: 15px; font-weight: 800; }
+    .brand-version { font-size: 11px; color: var(--text-muted); }
+
+    .nav-track { position: relative; display: flex; flex-direction: column; gap: 2px; }
+    .nav-highlight {
+      position: absolute; left: 0; right: 0; top: 0; height: 44px; border-radius: 14px;
+      background: var(--highlight-bg); border: 1px solid var(--highlight-border);
+      pointer-events: none; z-index: 0; opacity: 0;
+      transition: transform 0.35s var(--ease-morph), height 0.25s var(--ease-morph), opacity 0.2s ease;
+    }
+    .sidebar.collapsed .nav-highlight { border-radius: 22px; }
+
+    .divider { height: 1px; background: var(--divider-color); margin: 10px 8px; }
+    .section-label { font-size: 10.5px; font-weight: 700; color: var(--text-muted); padding: 4px 12px 6px; white-space: nowrap; }
+    .sidebar.collapsed .section-label { opacity: 0; max-height: 0; padding: 0; overflow: hidden; }
+
+    .nav-item {
+      position: relative; z-index: 1; display: flex; align-items: center; height: 44px; padding: 0 12px;
+      border-radius: 14px; color: var(--text-secondary); font-size: 13.5px; font-weight: 600;
+      font-family: inherit; cursor: pointer; border: none; background: transparent; width: 100%; text-align: start;
+    }
+    .nav-item:hover, .nav-item.active { color: var(--text-primary); }
+    .sidebar.collapsed .nav-item { padding: 0; justify-content: center; }
+
+    .nav-icon { position: relative; width: 22px; height: 22px; min-width: 22px; display: grid; place-items: center; color: var(--icon-color); }
+    .nav-icon svg { width: 19px; height: 19px; stroke-width: 1.85; }
+
+    .notif-dot {
+      position: absolute; top: -1px; inset-inline-end: -2px; width: 7px; height: 7px; border-radius: 50%;
+      background: #ff4d4f; box-shadow: 0 0 8px rgba(255, 77, 79, 0.9);
+      opacity: 0; transform: scale(0.4); transition: opacity var(--transition-fast), transform var(--transition-fast);
+    }
+    .sidebar.collapsed .notif-dot { opacity: 1; transform: scale(1); }
+
+    .nav-label { margin-inline-start: 12px; white-space: nowrap; overflow: hidden; flex: 1; max-width: 160px; }
+    .sidebar.collapsed .nav-label { opacity: 0; max-width: 0; margin: 0; pointer-events: none; }
+
+    .badge { display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+    .badge-pill { padding: 4px 8px; border-radius: 999px; background: var(--badge-pill-bg); color: #fff; }
+    .badge-circle { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 50%; background: linear-gradient(135deg, #ff5f3d, #f03e2f); color: #fff; }
+    .schedule-dot-end { width: 7px; height: 7px; border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 10px #ff4d4f; }
+    .chevron { width: 16px; height: 16px; display: grid; place-items: center; color: var(--text-muted); transition: transform var(--transition-morph); }
+    .nav-item.expanded .chevron { transform: rotate(180deg); }
+    .sidebar.collapsed .badge, .sidebar.collapsed .chevron, .sidebar.collapsed .schedule-dot-end { opacity: 0; width: 0; overflow: hidden; pointer-events: none; }
+
+    .submenu { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--transition-morph), opacity var(--transition-fast); }
+    .submenu.closed, .sidebar.collapsed .submenu { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+    .submenu-inner { overflow: hidden; }
+    .submenu-list { position: relative; display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px; margin-inline-start: 22px; padding-inline-start: 16px; }
+    .submenu-list::before { content: ''; position: absolute; inset-inline-start: 0; top: 4px; bottom: 8px; width: 1px; background: var(--tree-line); }
+    .submenu-item {
+      position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px;
+      border-radius: 10px; font-size: 13px; font-weight: 500; font-family: inherit; color: var(--text-secondary);
+      cursor: pointer; border: none; background: transparent; width: 100%; text-align: start;
+    }
+    .submenu-item:hover, .submenu-item.active { color: var(--text-primary); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .status-dot.teal { background: #2dd4bf; }
+    .status-dot.coral { background: #fb714c; }
+    .status-dot.purple { background: #c084fc; }
+
+    .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+    .theme-row {
+      display: flex; align-items: center; height: 38px; padding: 0 12px; border-radius: 14px;
+      color: var(--text-secondary); font-size: 13px; font-weight: 600; font-family: inherit;
+      cursor: pointer; border: none; background: transparent; width: 100%;
+    }
+    .theme-row:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.08); }
+    .sidebar.collapsed .theme-row { padding: 0; justify-content: center; }
+
+    .toggle-switch {
+      position: relative; width: 40px; height: 22px; border-radius: 999px; background: var(--toggle-track);
+      border: 1px solid rgba(255, 255, 255, 0.22); flex-shrink: 0; transition: background var(--transition-morph);
+    }
+    .toggle-switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--toggle-knob); transition: transform var(--transition-morph);
+    }
+    body.night-mode .toggle-switch::after { transform: translateX(18px); }
+    .sidebar.collapsed .toggle-switch, .sidebar.collapsed .lang-pill { opacity: 0; width: 0; overflow: hidden; }
+
+    .lang-pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+    .profile-card {
+      display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 18px;
+      background: var(--card-bg); border: 1px solid var(--glass-border-subtle); cursor: pointer;
+    }
+    .sidebar.collapsed .profile-card { padding: 6px; justify-content: center; border-radius: 50%; gap: 0; }
+    .avatar-wrap { position: relative; width: 36px; height: 36px; min-width: 36px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff;
+    }
+    .online-dot { position: absolute; bottom: 0; inset-inline-end: 0; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; border: 2px solid rgba(30, 18, 10, 0.8); }
+    .profile-info { display: flex; flex-direction: column; overflow: hidden; flex: 1; white-space: nowrap; max-width: 160px; }
+    .sidebar.collapsed .profile-info { opacity: 0; max-width: 0; width: 0; overflow: hidden; pointer-events: none; }
+    .profile-name { font-size: 13px; font-weight: 700; }
+    .profile-email { font-size: 10.5px; color: var(--text-muted); }
+
+    /* Main Panel: completely hidden when closed so ONLY spirits photo shows */
+    .main-panel {
+      flex: 1; border-radius: 28px; background: var(--glass-panel-bg);
+      backdrop-filter: blur(20px) saturate(145%); border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow); padding: 22px 26px; display: flex; flex-direction: column; overflow: hidden;
+      transition: opacity 0.3s var(--ease-morph), transform 0.3s var(--ease-morph);
+    }
+    .main-panel.panel-closed {
+      display: none;
+    }
+
+    .topbar {
+      position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--divider-color); flex-wrap: wrap;
+    }
+    .page-title-wrap h1 { font-size: 21px; font-weight: 800; }
+    .page-title-wrap p { font-size: 12.5px; color: var(--text-muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .glass-select, .glass-btn, .glass-input {
+      font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-primary);
+      background: var(--input-bg); border: 1px solid var(--glass-border-subtle); border-radius: 12px;
+      padding: 9px 14px; outline: none;
+    }
+    .glass-select option { background: #1d120b; color: #fff; }
+    .glass-btn { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--card-bg); }
+    .glass-btn:hover { background: var(--card-hover); }
+    .glass-btn.primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .glass-btn.danger { background: rgba(239, 68, 68, 0.24); color: #fecaca; }
+
+    .content-scroll { position: relative; z-index: 4; flex: 1; overflow-y: auto; padding-top: 18px; }
+
+    .view-section { display: none; animation: viewEnter 0.42s var(--ease-morph); }
+    .view-section.active { display: block; }
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .glass-card { background: var(--card-bg); border: 1px solid var(--glass-border-subtle); border-radius: 20px; padding: 16px; }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .kpi-value { font-size: 23px; font-weight: 800; margin: 4px 0; }
+    .kpi-trend { font-size: 12px; font-weight: 700; color: #4ade80; }
+
+    .pos-layout { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
+    .pos-cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .cat-chip {
+      padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; font-family: inherit;
+      background: var(--card-bg); color: var(--text-secondary); border: 1px solid var(--glass-border-subtle); cursor: pointer;
+    }
+    .cat-chip.active { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+
+    .pos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .bottle-card {
+      background: var(--card-bg); border: 1px solid var(--glass-border-subtle); border-radius: 18px; padding: 14px;
+      display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+    }
+    .bottle-meta { font-size: 11px; color: var(--text-muted); }
+    .bottle-name { font-size: 14px; font-weight: 700; }
+    .bottle-price { font-size: 15px; font-weight: 800; color: #fde68a; }
+
+    .pos-cart { display: flex; flex-direction: column; gap: 12px; }
+    .cart-items { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; }
+    .cart-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,0.22); font-size: 12.5px; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--glass-border-subtle); background: var(--card-bg); color: #fff; font-weight: 700; cursor: pointer; }
+    .cart-summary { border-top: 1px solid var(--divider-color); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .cart-total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 800; color: #fde68a; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 13px; text-align: start; border-bottom: 1px solid var(--divider-color); white-space: nowrap; }
+    th { font-size: 11.5px; color: var(--text-muted); font-weight: 700; }
+    .tag { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .tag.green { background: rgba(34,197,94,0.22); color: #86efac; }
+    .tag.amber { background: rgba(245,158,11,0.22); color: #fde68a; }
+    .tag.purple { background: rgba(192,132,252,0.22); color: #e9d5ff; }
+
+    .chat-list { display: flex; flex-direction: column; gap: 10px; }
+    .chat-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 16px; background: var(--card-bg); border: 1px solid var(--glass-border-subtle); }
+    .chat-item.unread { border-inline-start: 3px solid #fb714c; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: rgba(16, 12, 10, 0.92); border: 1px solid rgba(255,255,255,0.25); color: #fff;
+      padding: 10px 22px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 120;
+      opacity: 0; transition: all 0.35s var(--ease-morph); pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    @media (max-width: 960px) { .pos-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 780px) {
+      body { padding: 10px; gap: 10px; }
+      .sidebar { width: 72px; min-width: 72px; border-radius: 36px; padding: 14px 10px; }
+      .main-panel { padding: 16px; }
+    }
+
+    .role-chip{display:inline-flex;padding:7px 11px;border-radius:999px;background:#cfab6f24;border:1px solid #c6a36b70;color:#ffe3b0;font-size:11px;white-space:nowrap}
+    .readonly-banner{padding:10px 14px;margin-bottom:14px;border:1px solid #c5a77765;background:#e1bb8220;border-radius:12px;font-size:13px}
+    .read-only .bottle-card{cursor:default}.read-only .bottle-card:hover{transform:none}
+    button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+    .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.settings-card{display:grid;gap:14px;align-content:start}
+    .settings-card h3{font-size:17px}.settings-caption{font-size:12px;color:var(--text-secondary);line-height:1.7}.price-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,135px);gap:10px;align-items:center;font-size:12px}.price-field input{width:100%}
+    .login-overlay.hidden{display:none}.login-overlay:not(.hidden)+.app-shell{visibility:hidden}.toast{z-index:100}
+    @media(max-width:720px){.topbar-actions{flex-wrap:wrap}.role-chip{font-size:10px}}
+    @media(prefers-reduced-motion:reduce){.neon-frame::after,.spirits-bg{animation:none!important}}
+/* ===== نموذج الإضاءة: كل شيء يُحسب من موضع اللمبة الفعلي (يُحدَّث من JS) ===== */
+        #loginOverlay {
+            --lamp-x: 50vw;
+            --lamp-y: 180px;
+            --beam-len: min(88vh, 820px);
+        }
+
+        /* توهج الغرفة: يتناقص تدريجياً مع المسافة، والغطاء المعتم يحجب الضوء للأعلى */
+        #loginOverlay .ambient-glow  {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 90vmax 80vmax at var(--lamp-x) var(--lamp-y),
+                rgba(255, 196, 115, 0.20) 0%,
+                rgba(240, 160, 85, 0.11) 10%,
+                rgba(200, 120, 55, 0.055) 28%,
+                rgba(130, 75, 32, 0.02) 55%,
+                transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.12) 0, rgba(0,0,0,0.12) calc(var(--lamp-y) - 90px), #000 calc(var(--lamp-y) + 30px));
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.12) 0, rgba(0,0,0,0.12) calc(var(--lamp-y) - 90px), #000 calc(var(--lamp-y) + 30px));
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+            transition: opacity 0.6s ease-out; /* الفتيلة تبرد ببطء عند الإطفاء */
+        }
+        #loginOverlay.lit .ambient-glow { opacity: 1; transition: opacity 0.12s ease-in; } /* وتسخن بسرعة عند التشغيل */
+
+        /* شعاع الضوء: ينطلق من اللمبة نفسها، بحواف ناعمة وتلاشٍ مع المسافة (بدون قص حاد) */
+        #loginOverlay .light-beam  {
+            position: fixed;
+            left: var(--lamp-x);
+            top: var(--lamp-y);
+            width: calc(var(--beam-len) * 1.6);
+            height: var(--beam-len);
+            transform: translateX(-50%) scaleY(0.85);
+            transform-origin: 50% 0;
+            -webkit-mask-image: radial-gradient(circle var(--beam-len) at 50% 0%, #000 0%, rgba(0,0,0,0.72) 12%, rgba(0,0,0,0.38) 30%, rgba(0,0,0,0.14) 58%, transparent 100%);
+            mask-image: radial-gradient(circle var(--beam-len) at 50% 0%, #000 0%, rgba(0,0,0,0.72) 12%, rgba(0,0,0,0.38) 30%, rgba(0,0,0,0.14) 58%, transparent 100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        #loginOverlay.lit .light-beam {
+            opacity: 1;
+            transform: translateX(-50%) scaleY(1);
+            transition: opacity 0.12s ease-in, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #loginOverlay .beam-glow  {
+            position: absolute;
+            inset: 0;
+            background: conic-gradient(from 130deg at 50% 0%,
+                transparent 0deg,
+                rgba(255, 205, 125, 0.05) 12.5deg,
+                rgba(255, 214, 140, 0.17) 25deg,
+                rgba(255, 226, 165, 0.29) 37.5deg,
+                rgba(255, 234, 182, 0.34) 50deg,
+                rgba(255, 226, 165, 0.29) 62.5deg,
+                rgba(255, 214, 140, 0.17) 75deg,
+                rgba(255, 205, 125, 0.05) 87.5deg,
+                transparent 100deg, transparent 360deg);
+            filter: blur(6px);
+        }
+
+        /* لمعة الغطاء لا تظهر إلا عند وجود ضوء */
+        #loginOverlay .shade-highlight  { background: rgba(255, 210, 150, 0.10); opacity: 0; transition: opacity 0.4s ease-out; }
+        #loginOverlay.lit .shade-highlight { opacity: 1; transition-duration: 0.12s; }
+
+        /* المصباح واللمبة */
+        #loginOverlay .lamp-bulb  {
+            transition: all 0.25s ease;
+            background: #2a2622;
+            box-shadow: inset 0 -3px 6px rgba(0,0,0,0.6);
+        }
+
+        #loginOverlay.lit .lamp-bulb {
+            background: #fff9e6;
+            box-shadow: 
+                0 0 25px 10px rgba(255, 230, 160, 0.9),
+                0 0 65px 25px rgba(255, 195, 100, 0.6),
+                0 0 110px 45px rgba(230, 160, 70, 0.35);
+        }
+
+        /* تجويف المصباح الداخلي لخروج الخيط من داخله بواقعية */
+        #loginOverlay .lamp-inner-cavity  {
+            background: radial-gradient(ellipse at 50% 25%, #1d1915 0%, #0a0908 100%);
+            box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.95);
+            transition: background 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        #loginOverlay.lit .lamp-inner-cavity {
+            background: radial-gradient(ellipse at 50% 20%, #ffefbd 0%, #e5a349 55%, #4a3014 100%);
+            box-shadow: inset 0 4px 16px rgba(255, 240, 185, 0.9);
+        }
+
+        /* انعكاس الضوء على حافة غطاء المصباح */
+        #loginOverlay .lamp-shade  {
+            background: linear-gradient(180deg, #121110 0%, #24211e 85%, #36312c 100%);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.9);
+            transition: box-shadow 0.4s ease;
+        }
+
+        #loginOverlay.lit .lamp-shade {
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.8),
+                inset 0 -3px 10px rgba(255, 225, 150, 0.45);
+        }
+
+        /* لوحة رسم الخيط الحر (Verlet Physics Canvas) */
+        #loginOverlay #rope-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 25;
+        }
+
+        /* ذرات الغبار: تظهر فقط داخل الشعاع (قناع بنفس زاوية المخروط) */
+        #loginOverlay .dust-particles  {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            -webkit-mask-image: conic-gradient(from 130deg at 50% 0%, transparent 0deg, rgba(0,0,0,0.6) 20deg, #000 50deg, rgba(0,0,0,0.6) 80deg, transparent 100deg, transparent 360deg);
+            mask-image: conic-gradient(from 130deg at 50% 0%, transparent 0deg, rgba(0,0,0,0.6) 20deg, #000 50deg, rgba(0,0,0,0.6) 80deg, transparent 100deg, transparent 360deg);
+        }
+
+        #loginOverlay .dust-mote  {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255, 236, 179, 0.9) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatMote var(--dur, 7s) ease-in-out infinite alternate;
+            animation-delay: var(--delay, 0s);
+        }
+
+        @keyframes floatMote {
+            0% { transform: translate(0, 0) scale(0.8); opacity: 0.2; }
+            50% { opacity: 0.85; }
+            100% { transform: translate(var(--dx, 18px), var(--dy, -28px)) scale(1.2); opacity: 0.25; }
+        }
+
+        /* بطاقة تسجيل الدخول الزجاجية الدافئة */
+        #loginOverlay .auth-card  {
+            background-color: rgba(34, 28, 22, 0.58);
+            background-image: radial-gradient(ellipse 110% 55% at 50% 0%, rgba(255, 214, 150, 0.14) 0%, rgba(255, 200, 130, 0.05) 55%, transparent 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 220, 165, 0.16);
+            border-top-color: rgba(255, 228, 180, 0.32);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.85),
+                inset 0 1px 1px rgba(255, 235, 195, 0.15);
+            opacity: 0;
+            transform: translateY(28px) scale(0.96);
+            pointer-events: none;
+            transition: 
+                opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #loginOverlay.lit .auth-card {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* حقول الإدخال */
+        #loginOverlay .warm-input  {
+            background: rgba(18, 15, 12, 0.55);
+            border: 1px solid rgba(255, 215, 160, 0.12);
+            color: #fdf8f0;
+            transition: all 0.25s ease;
+        }
+
+        #loginOverlay .warm-input::placeholder  {
+            color: rgba(215, 198, 175, 0.45);
+        }
+
+        #loginOverlay .warm-input:focus  {
+            outline: none;
+            border-color: rgba(242, 188, 110, 0.65);
+            background: rgba(24, 19, 15, 0.75);
+            box-shadow: 0 0 0 3px rgba(242, 188, 110, 0.14);
+        }
+
+        /* زر الإرسال الذهبي الدافئ */
+        #loginOverlay .warm-btn  {
+            background: linear-gradient(135deg, #f3c882 0%, #d49b4b 100%);
+            color: #1f170d;
+            box-shadow: 0 8px 20px -4px rgba(222, 165, 82, 0.4);
+            transition: all 0.25s ease;
+        }
+
+        #loginOverlay .warm-btn:hover  {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px -4px rgba(222, 165, 82, 0.55);
+        }
+
+        #loginOverlay .warm-btn:active  {
+            transform: translateY(1px);
+        }
+
+    /* Pull-to-sign-in: reference appearance, no external CSS framework. */
+    #loginOverlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0 16px 16px;background:#090807;color:#f5efe6;isolation:isolate;backdrop-filter:none;overflow-y:auto;overflow-x:hidden;user-select:none}
+    #loginOverlay.hidden{display:none}
+    #loginOverlay .lamp-header{position:relative;z-index:20;display:flex;flex-direction:column;align-items:center;width:100%;flex-shrink:0;touch-action:none}
+    #loginOverlay .lamp-wire{width:4px;height:56px;background:linear-gradient(#080808,#262626)}
+    #loginOverlay .lamp-fixture{position:relative;display:flex;flex-direction:column;align-items:center}
+    #loginOverlay .lamp-cap{width:28px;height:14px;background:#262626;border-top:1px solid #404040;border-radius:6px 6px 0 0}
+    #loginOverlay .lamp-shade{position:relative;z-index:20;width:208px;height:96px;border-radius:104px 104px 0 0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+    #loginOverlay .shade-highlight{position:absolute;top:12px;left:24px;width:64px;height:24px;border-radius:50%;transform:rotate(-12deg);filter:blur(1px)}
+    #loginOverlay .lamp-rim{width:100%;height:10px;background:#fff2ce1a}
+    #loginOverlay .lamp-inner-cavity{width:192px;height:16px;margin-top:-8px;border-radius:0 0 100% 100%;z-index:10;position:relative}
+    #loginOverlay #cord-anchor{position:absolute;top:6px;left:44px;width:6px;height:6px;border-radius:50%}
+    #loginOverlay .lamp-bulb{width:44px;height:24px;border-radius:0 0 100% 100%;margin-top:-10px;z-index:10}
+    #loginOverlay #rope-canvas{z-index:25}
+    #loginOverlay .lamp-control{position:absolute;top:16px;inset-inline-end:16px;z-index:30;display:flex;align-items:center;gap:8px}
+    #loginOverlay .lamp-language{font:600 12px Cairo,Inter,sans-serif;border:1px solid #ffd7a42b;border-radius:8px;color:#e7c89a;background:#281e15;cursor:pointer;padding:7px 11px}
+    #loginOverlay .lamp-space{position:relative;z-index:26;height:158px;width:100%;flex-shrink:0;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+    #loginOverlay .lamp-space:focus{outline:none}
+    #loginOverlay .lamp-space:focus-visible{outline:1px dashed #d4b58a50;outline-offset:-2px;border-radius:12px}
+    #loginOverlay .lamp-form-wrap{position:relative;z-index:20;width:min(390px,100%);margin:14px auto auto;flex-shrink:0}
+    #loginOverlay .auth-card{width:100%;border-radius:24px;padding:30px;display:grid;gap:14px;user-select:text;touch-action:auto;visibility:hidden}
+    #loginOverlay.lit .auth-card{visibility:visible}
+    #loginOverlay .auth-title{font-size:24px;font-weight:700;color:#fffbeb;line-height:1.3}
+    #loginOverlay .auth-subtitle{font-size:13px;color:#fde68aa6;margin-top:4px}
+    #loginOverlay .auth-brand{font:600 10px Inter,Cairo,sans-serif;letter-spacing:.12em;color:#d3a970;display:block;margin-bottom:7px}
+    #loginOverlay .warm-input{font-family:inherit;font-size:14px;min-height:46px;width:100%;border-radius:12px;padding:11px 16px;line-height:1.5}
+    #loginOverlay .warm-input option{background:#201911;color:#fdf8f0}
+    #loginOverlay .warm-btn{font:700 14px Cairo,Inter,sans-serif;min-height:46px;width:100%;padding:11px 16px;border:0;border-radius:12px;cursor:pointer}
+    #loginOverlay .auth-note{font-size:11px;color:#c3a983;line-height:1.6;text-align:center}
+    #loginOverlay .login-error{font-size:12px;color:#ffb4a6;min-height:1em;line-height:1.5}
+    #loginOverlay .login-error:empty{display:none}
+    #loginOverlay .input-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #loginOverlay .branch-label{font-size:11px;color:#e3c5a2;display:block;margin-bottom:4px}
+    @media(max-width:640px){#loginOverlay .lamp-wire{height:44px}#loginOverlay .lamp-shade{width:176px;height:88px}#loginOverlay .lamp-inner-cavity{width:160px}#loginOverlay #cord-anchor{left:36px}#loginOverlay .auth-card{padding:23px}#loginOverlay .lamp-space{height:150px}#loginOverlay .auth-title{font-size:22px}}
+    @media(max-height:700px){#loginOverlay .lamp-wire{height:18px}#loginOverlay .lamp-shade{height:76px;width:176px}#loginOverlay .lamp-inner-cavity{width:160px}#loginOverlay #cord-anchor{left:36px}#loginOverlay .auth-card{padding:20px;gap:9px}#loginOverlay .lamp-form-wrap{margin-top:8px}#loginOverlay .warm-input,#loginOverlay .warm-btn{min-height:42px;padding:9px 13px}}
+    @media(prefers-reduced-motion:reduce){#loginOverlay .dust-mote{animation:none}#loginOverlay .auth-card{transition:none}}
+
+
+    /* Executive intelligence — gold, jade & obsidian */
+    .executive{--exec-gold:#f2c987;--exec-jade:#60e7ce;--exec-muted:#b8c8cb;display:grid;gap:16px;color:#f6f9fa;font-variant-numeric:tabular-nums}
+    .exec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 24px;border:1px solid #e7ca8d36;border-radius:24px;background:radial-gradient(ellipse at 0 0,#70e8c319,transparent 55%),linear-gradient(110deg,#161d25f5,#242319e8);box-shadow:0 12px 36px #0004;position:relative;overflow:hidden}
+    .exec-head::after{content:"";position:absolute;inset-inline-start:0;top:0;height:1px;width:62%;background:linear-gradient(90deg,transparent,#f2c987,transparent);animation:execSweep 9s ease-in-out infinite alternate;pointer-events:none}
+    @keyframes execSweep{from{transform:translateX(-30%);opacity:.45}to{transform:translateX(70%);opacity:1}}
+    .exec-intro h2{font-size:clamp(24px,2.4vw,39px);letter-spacing:-.04em;font-weight:800;line-height:1.35;margin:10px 0 3px}.exec-intro p{color:#c7d0cd;font-size:13px}
+    .exec-kicker{font:600 10px/1.8 Inter,Cairo,sans-serif;color:#d5bb90;letter-spacing:.07em;display:flex;align-items:center;gap:8px}
+    .exec-live-dot{width:8px;height:8px;background:#65f7c1;border-radius:50%;box-shadow:0 0 12px #65f7c1;animation:pulseLive 2s ease-in-out infinite}
+    @keyframes pulseLive{50%{opacity:.45;box-shadow:0 0 3px #65f7c1}}
+    .exec-divider{opacity:.45}.exec-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.exec-actions .glass-select{max-width:190px}
+    .exec-gold{background:linear-gradient(135deg,#c28e47,#f3d69e)!important;color:#30220d!important;border-color:#f3d69e!important;font-weight:800}
+    .exec-meta{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding-inline:5px;font-size:11px;color:#e6d6bb}.exec-meta span{white-space:nowrap}
+    .exec-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .exec-kpi{isolation:isolate;min-height:126px;border:1px solid #b1c7cb28;border-radius:19px;background:linear-gradient(145deg,#27323cdd,#131b24ed);padding:18px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;box-shadow:0 8px 22px #0003}
+    .exec-kpi::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at top left,#63ddc914,transparent 65%);z-index:-1}
+    .exec-kpi>span{font-size:12px;color:#cbd8d7;font-weight:700}.exec-kpi strong{font:700 clamp(19px,2vw,33px)/1.3 Inter,Cairo,sans-serif;display:block;direction:ltr;text-align:start;overflow-wrap:anywhere;margin:8px 0;color:#f9f8f3}
+    .exec-kpi small{font-size:11px;color:#a9bfc1;line-height:1.45}.exec-icon{position:absolute;inset-inline-end:13px;top:14px;color:#8dded279;background:#8dded214;border-radius:10px;font:700 17px/31px Inter,sans-serif;width:31px;height:31px;text-align:center}
+    .exec-feature{background:linear-gradient(145deg,#403321,#1b2327);border-color:#e8c88765}.exec-feature strong,.exec-feature .exec-icon{color:#f4d69d}.profit-kpi strong{color:var(--exec-jade)}.exec-negative{color:#ffa9a3!important}
+    .exec-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}
+    .exec-card{background:linear-gradient(145deg,#1f2b32f2,#121c24eb);border:1px solid #a8c4c72c;border-radius:22px;padding:20px;min-width:0;box-shadow:0 10px 25px #0004}
+    .exec-wide{grid-column:1/-1}.exec-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:19px}.exec-card-head small{font:600 10px Inter,Cairo,sans-serif;letter-spacing:.09em;color:#c3a572}.exec-card h3{font-size:17px;font-weight:800;margin-top:7px}
+    .exec-pill{font-size:10px;padding:5px 9px;border-radius:8px;background:#80d8bf14;color:#b8e6d9;border:1px solid #80d8bf24;white-space:nowrap}
+    .exec-bars{display:grid;gap:15px}.exec-bar-row{display:grid;gap:6px}.exec-bar-label{display:flex;justify-content:space-between;gap:10px;font-size:12px;align-items:center}.exec-bar-label span:first-child{color:#e7ede9}.exec-bar-label strong{color:#dfedeb;font:600 12px Inter,Cairo,sans-serif;white-space:nowrap;direction:ltr}
+    .exec-bar-track{height:10px;border-radius:99px;background:#ffffff0c;overflow:hidden}.exec-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#207e80,#77dec7);box-shadow:0 0 12px #62e6cb50;transform-origin:left;animation:execGrow .7s cubic-bezier(.22,1,.36,1) both}
+    html[dir=rtl] .exec-bar-fill{transform-origin:right}@keyframes execGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.exec-bar-fill.gold{background:linear-gradient(90deg,#a66c35,#f8d095);box-shadow:0 0 10px #ffcd6b35}
+    .exec-payment-layout{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.exec-donut{flex:0 0 142px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#ffffff12;transition:background .5s;box-shadow:0 0 25px #0003}
+    .exec-donut>div{width:118px;aspect-ratio:1;background:#17242c;border-radius:50%;display:grid;align-content:center;justify-items:center;gap:6px;text-align:center;padding:8px}.exec-donut small{font-size:10px;color:#acc1c3}.exec-donut strong{font:700 12px Inter,Cairo,sans-serif;color:#f2d396;direction:ltr;overflow-wrap:anywhere;max-width:100%}
+    .exec-payment-list{flex:1;min-width:120px;display:grid;gap:12px}.exec-detail-row{display:flex;align-items:center;justify-content:space-between;gap:9px;border-bottom:1px solid #ffffff10;padding:8px 0;font-size:12px}.exec-detail-row strong{direction:ltr;text-align:end;font-weight:800;overflow-wrap:anywhere}.exec-detail-row span{color:#c6d4d4}.exec-note{font-size:11px;color:#b6c6c3;line-height:1.7;margin-top:12px}
+    .exec-table{overflow:auto;max-height:340px}.exec-table table{min-width:720px;width:100%;border-collapse:collapse}.exec-table th{color:#a9c6c7;text-transform:none;font-size:11px;background:#15232b;position:sticky;top:0}.exec-table td{font-size:12px;padding:11px 8px;border-bottom:1px solid #ffffff0d}.exec-table td:nth-child(4),.exec-table td:nth-child(5),.exec-table td:nth-child(6){white-space:nowrap;direction:ltr}.exec-ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.exec-op{background:#ffffff08;border:1px solid #ffffff10;border-radius:12px;padding:12px;display:grid;gap:5px}.exec-op small{color:#b8c8c7;font-size:11px}.exec-op strong{font-size:19px;color:#f2d396;overflow-wrap:anywhere}
+    body.exec-display{padding:0;gap:0;background:#101c22;--bg-overlay:rgba(6,16,19,.95)}
+    body.exec-display .sidebar,body.exec-display .topbar,body.exec-display .readonly-banner{display:none!important}
+    body.exec-display .app-shell{gap:0}body.exec-display .main-panel{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;max-width:none;padding:clamp(14px,2vw,30px);background:linear-gradient(145deg,#162128,#10171f);backdrop-filter:none}body.exec-display .main-panel::after{display:none}
+    body.exec-display .content-scroll{padding:0}body.exec-display .exec-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}body.exec-display .exec-grid{grid-template-columns:repeat(4,minmax(0,1fr))}body.exec-display .exec-wide{grid-column:span 2}body.exec-display .exec-kpi{min-height:140px}
+    @media(max-width:1250px){body.exec-display .exec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.exec-display .exec-wide{grid-column:1/-1}body.exec-display .exec-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:850px){.exec-grid,body.exec-display .exec-grid{grid-template-columns:1fr}.exec-kpis,body.exec-display .exec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.exec-ops{grid-template-columns:repeat(2,minmax(0,1fr))}.exec-head{padding:16px}.exec-card{padding:14px}}
+    @media(max-width:450px){.exec-kpis,body.exec-display .exec-kpis{grid-template-columns:1fr}.exec-kpi{min-height:105px}.exec-actions{width:100%}.exec-actions button{flex:1}}
+    @media(prefers-reduced-motion:reduce){.exec-live-dot,.exec-head::after,.exec-bar-fill{animation:none}}
+  </style>
+</head>
+<body>
+  <div class="spirits-bg" aria-hidden="true"></div>
+
+
+  <div class="login-overlay" id="loginOverlay">
+    <div class="ambient-glow" aria-hidden="true"></div>
+    <div class="light-beam" aria-hidden="true">
+      <div class="beam-glow"></div><div class="dust-particles" id="dust-container"></div>
+    </div>
+    <canvas id="rope-canvas" aria-hidden="true"></canvas>
+    <div class="lamp-control"><button class="lamp-language" type="button" id="loginLangBtn">EN</button></div>
+    <header class="lamp-header" id="lampHeader" aria-hidden="true">
+      <div class="lamp-wire"></div>
+      <div class="lamp-fixture">
+        <div class="lamp-cap"></div>
+        <div class="lamp-shade"><div class="shade-highlight"></div><div class="lamp-rim"></div></div>
+        <div class="lamp-inner-cavity"><div id="cord-anchor"></div></div>
+        <div class="lamp-bulb"></div>
+      </div>
+    </header>
+    <div class="lamp-space" id="lampToggle" tabindex="0" role="button" aria-pressed="false" aria-controls="loginForm" aria-label="تشغيل المصباح"></div>
+    <div class="lamp-form-wrap">
+      <form class="auth-card" id="loginForm" inert>
+        <div>
+          <span class="auth-brand">VERTIX SPIRITS</span>
+          <h1 class="auth-title" data-i18n="welcomeBack">مرحباً بعودتك</h1>
+          <p class="auth-subtitle" data-i18n="lampSubtitle">تمت إضاءة المكان. أدخل بياناتك للدخول إلى النظام.</p>
+        </div>
+        <div><label class="input-label" for="loginUsername" data-i18n="loginUser">اسم المستخدم</label>
+          <input class="warm-input" id="loginUsername" type="text" autocomplete="username" required placeholder="اسم المستخدم" data-placeholder-i18n="loginUser"></div>
+        <div><label class="input-label" for="loginPassword" data-i18n="loginPass">كلمة المرور</label>
+          <input class="warm-input" id="loginPassword" type="password" autocomplete="current-password" required placeholder="كلمة المرور" data-placeholder-i18n="loginPass"></div>
+        <div><label class="branch-label" for="loginBranchSelect" data-i18n="colBranch">الفرع</label>
+          <select class="warm-input" id="loginBranchSelect">
+            <option value="downtown" data-i18n="branchDowntown">فرع بغداد</option>
+            <option value="erbil" data-i18n="branchErbil">فرع أربيل</option>
+            <option value="marina" data-i18n="branchMarina">فرع المارينا VIP</option>
+          </select>
+        </div>
+        <p class="login-error" id="loginError" role="alert"></p>
+        <button class="warm-btn" type="submit" data-i18n="btnLogin">دخول إلى النظام</button>
+        <p class="auth-note" data-i18n="loginNote">نسخة محلية • صلاحيات داخل واجهة المتصفح.</p>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell" id="appShell" inert>
+    <aside class="sidebar neon-frame" id="sidebar" aria-label="Sidebar">
+      <div class="sidebar-inner">
+        <div class="sidebar-header">
+          <button class="brand-toggle" id="collapseBtn" type="button" aria-label="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="7.5" cy="7.5" r="2.2"></circle>
+              <circle cx="16.5" cy="7.5" r="2.2"></circle>
+              <circle cx="7.5" cy="16.5" r="2.2"></circle>
+              <circle cx="16.5" cy="16.5" r="2.2"></circle>
+            </svg>
+          </button>
+          <div class="brand-meta">
+            <span class="brand-name">Vertix Spirits</span>
+            <span class="brand-version" data-i18n="brandSub">نظام الفروع والكاشير</span>
+          </div>
+        </div>
+
+        <nav class="nav-track" id="navTrack">
+          <div class="nav-highlight" id="navHighlight"></div>
+
+          <button class="nav-item" id="overviewNav" type="button" data-view="overview" data-highlight="true">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 16l4-4 3 2 4-6M7 19h11"/></svg></span>
+            <span class="nav-label" data-i18n="navOverview">لوحة الإدارة</span><span class="badge badge-pill">LIVE</span>
+          </button>
+          <button class="nav-item active" type="button" data-view="pos" data-highlight="true">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="18" x2="12" y2="21"></line></svg><span class="notif-dot"></span></span>
+            <span class="nav-label" data-i18n="navPos">الكاشير (POS)</span>
+            <span class="badge badge-pill">LIVE</span>
+          </button>
+
+          <button class="nav-item" type="button" data-view="activity" data-highlight="true">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span class="notif-dot"></span></span>
+            <span class="nav-label" data-i18n="navActivity">النشاط والمبيعات</span>
+            <span class="badge badge-pill" id="ordersBadge">5</span>
+          </button>
+
+          <button class="nav-item" type="button" data-view="wallet" data-highlight="true">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></span>
+            <span class="nav-label" data-i18n="navWallet">الخزينة والمالية</span>
+          </button>
+
+          <button class="nav-item" type="button" data-view="schedule" data-highlight="true">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span class="notif-dot"></span></span>
+            <span class="nav-label" data-i18n="navSchedule">جدول التوريدات</span>
+            <span class="schedule-dot-end"></span>
+          </button>
+
+          <div class="divider"></div>
+          <div class="section-label" data-i18n="secWorkspace">مساحة العمل</div>
+
+          <button class="nav-item" type="button" data-view="messages" data-highlight="true">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span class="notif-dot"></span></span>
+            <span class="nav-label" data-i18n="navMessages">رسائل الفروع</span>
+            <span class="badge badge-circle" id="msgBadge">3</span>
+          </button>
+
+          <button class="nav-item expanded" id="branchesToggle" type="button" data-view="branches" data-highlight="true">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
+            <span class="nav-label" data-i18n="navBranches">الفروع والمخزون</span>
+            <span class="chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+
+          <div class="submenu" id="branchesSubmenu">
+            <div class="submenu-inner">
+              <div class="submenu-list">
+                <button class="submenu-item" type="button" data-view="branches" data-branch="downtown" data-highlight="true"><span class="status-dot teal"></span><span data-i18n="branchDowntown">فرع بغداد</span></button>
+                <button class="submenu-item" type="button" data-view="branches" data-branch="erbil" data-highlight="true"><span class="status-dot coral"></span><span data-i18n="branchErbil">فرع أربيل</span></button>
+                <button class="submenu-item" type="button" data-view="branches" data-branch="marina" data-highlight="true"><span class="status-dot purple"></span><span data-i18n="branchMarina">فرع المارينا VIP</span></button>
+              </div>
+            </div>
+          </div>
+
+          <button class="nav-item" type="button" data-view="reports" data-highlight="true">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>
+            <span class="nav-label" data-i18n="navReports">التقارير</span>
+          </button>
+
+          <button class="nav-item" type="button" data-view="settings" data-highlight="true">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
+            <span class="nav-label" data-i18n="navSettings">الإعدادات</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="divider"></div>
+          <button class="theme-row" id="langToggle" type="button">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span>
+            <span class="nav-label" data-i18n="langLabel">اللغة</span>
+            <span class="lang-pill" id="langBadge">EN</span>
+          </button>
+          <button class="theme-row" id="nightModeToggle" type="button" aria-pressed="false">
+            <span class="nav-icon" id="themeIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span>
+            <span class="nav-label" data-i18n="nightMode">الوضع الليلي</span>
+            <span class="toggle-switch"></span>
+          </button>
+          <div class="profile-card" id="logoutBtn">
+            <div class="avatar-wrap"><div class="avatar" id="profileAvatar">SA</div><span class="online-dot"></span></div>
+            <div class="profile-info"><span class="profile-name" id="profileName">Super Admin</span><span class="profile-email" data-i18n="logoutHint">تسجيل الخروج</span></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-panel neon-frame" id="mainPanel">
+      <header class="topbar">
+        <div class="page-title-wrap">
+          <h1 id="pageTitle" data-i18n="navPos">الكاشير (POS)</h1>
+          <p id="pageSubtitle" data-i18n="subPos">نقطة البيع • الحد الأدنى للعمر (+21)</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="role-chip" id="roleChip"></span><span class="role-chip" id="currencyChip">USD</span>
+          <select class="glass-select" id="branchFilter">
+            <option value="all" data-i18n="branchAll">جميع الفروع (3)</option>
+            <option value="downtown" data-i18n="branchDowntown">فرع بغداد</option>
+            <option value="erbil" data-i18n="branchErbil">فرع أربيل</option>
+            <option value="marina" data-i18n="branchMarina">فرع المارينا VIP</option>
+          </select>
+          <button class="glass-btn" id="openLoginBtn" type="button" data-i18n="btnSwitchUser">تبديل الحساب</button>
+        </div>
+      </header>
+
+      <div class="content-scroll">
+        <p class="readonly-banner" id="readonlyBanner" hidden data-i18n="readOnly">حساب الجنرال • العرض والتقارير فقط، دون تعديل أو تسجيل عمليات.</p>
+        <section class="view-section" id="view-overview">
+          <div class="executive">
+            <div class="exec-head">
+              <div class="exec-intro"><div class="exec-kicker"><span class="exec-live-dot"></span><span data-i18n="execLive">لوحة متابعة محلية</span> <span class="exec-divider">|</span> VERTIX / EXECUTIVE</div>
+                <h2 data-i18n="execTitle">رؤية شاملة لأداء أعمالك</h2><p data-i18n="execSub">المبيعات والأرباح والفروع والفواتير في شاشة واحدة</p></div>
+              <div class="exec-actions">
+                <select class="glass-select" id="overviewBranch" aria-label="Branch">
+                  <option value="all" data-i18n="branchAll">جميع الفروع (3)</option>
+                  <option value="downtown" data-i18n="branchDowntown">فرع بغداد</option>
+                  <option value="erbil" data-i18n="branchErbil">فرع أربيل</option>
+                  <option value="marina" data-i18n="branchMarina">فرع المارينا VIP</option>
+                </select>
+                <button type="button" class="glass-btn" id="displayWindowBtn">↗ <span data-i18n="popDisplay">شاشة منفصلة</span></button>
+                <button type="button" class="glass-btn exec-gold" id="fullscreenBtn">⛶ <span data-i18n="fullScreen">ملء الشاشة</span></button>
+              </div>
+            </div>
+            <div class="exec-meta"><span id="overviewClock"></span><span data-i18n="execScope">كامل سجل الفواتير المتاح</span><span id="overviewCurrency"></span><span id="overviewUpdated"></span></div>
+            <div class="exec-kpis">
+              <article class="exec-kpi exec-feature"><div class="exec-icon">↗</div><span data-i18n="grossSales">إجمالي التحصيل</span><strong id="exGross">—</strong><small data-i18n="includingTax">شامل الضريبة</small></article>
+              <article class="exec-kpi"><div class="exec-icon">◈</div><span data-i18n="netSales">صافي المبيعات</span><strong id="exNet">—</strong><small data-i18n="excludingTax">دون الضريبة</small></article>
+              <article class="exec-kpi profit-kpi"><div class="exec-icon">◎</div><span data-i18n="grossProfit">مجمل الربح</span><strong id="exProfit">—</strong><small id="exProfitNote">—</small></article>
+              <article class="exec-kpi"><div class="exec-icon">▤</div><span data-i18n="kpiOrders">الفواتير المصدرة</span><strong id="exOrders">—</strong><small id="exUnits">—</small></article>
+              <article class="exec-kpi"><div class="exec-icon">◫</div><span data-i18n="avgInvoice">متوسط الفاتورة</span><strong id="exAverage">—</strong><small data-i18n="includingTax">شامل الضريبة</small></article>
+              <article class="exec-kpi"><div class="exec-icon">%</div><span data-i18n="taxAmount">الضريبة المحصلة</span><strong id="exTax">—</strong><small id="exMargin">—</small></article>
+            </div>
+            <div class="exec-grid">
+              <article class="exec-card"><div class="exec-card-head"><div><small>01 / PERFORMANCE</small><h3 data-i18n="branchPerformance">أداء الفروع</h3></div><span class="exec-pill" data-i18n="grossSales">إجمالي التحصيل</span></div><div id="exBranches" class="exec-bars"></div></article>
+              <article class="exec-card"><div class="exec-card-head"><div><small>02 / COLLECTION</small><h3 data-i18n="paymentMix">طرق التحصيل</h3></div><span class="exec-pill" data-i18n="colAmount">الإجمالي</span></div><div class="exec-payment-layout"><div class="exec-donut" id="exDonut"><div><small data-i18n="grossSales">إجمالي التحصيل</small><strong id="exDonutTotal">—</strong></div></div><div id="exPayments" class="exec-payment-list"></div></div></article>
+              <article class="exec-card"><div class="exec-card-head"><div><small>03 / PRODUCT MIX</small><h3 data-i18n="bestProducts">الأصناف الأكثر مبيعاً</h3></div><span class="exec-pill" data-i18n="unitsSold">وحدات مباعة</span></div><div id="exProducts" class="exec-bars"></div></article>
+              <article class="exec-card"><div class="exec-card-head"><div><small>04 / PROFITABILITY</small><h3 data-i18n="profitDetails">تفاصيل الربحية</h3></div><span class="exec-pill" id="exCoverage">—</span></div><div id="exProfitDetails"></div><p class="exec-note" id="exCostMessage"></p></article>
+              <article class="exec-card exec-wide"><div class="exec-card-head"><div><small>05 / TRANSACTIONS</small><h3 data-i18n="invoiceDetails">تفاصيل الفواتير</h3></div><button type="button" class="glass-btn" id="overviewExport" data-i18n="btnExport">تصدير التقرير</button></div><div class="exec-table"><table><thead><tr><th data-i18n="colOrder">الفاتورة</th><th data-i18n="colBranch">الفرع</th><th data-i18n="colProduct">الأصناف</th><th data-i18n="netSales">صافي المبيعات</th><th data-i18n="grossProfit">مجمل الربح</th><th data-i18n="colAmount">الإجمالي</th><th data-i18n="colStatus">الدفع</th></tr></thead><tbody id="exInvoices"></tbody></table></div></article>
+              <article class="exec-card exec-wide"><div class="exec-card-head"><div><small>06 / OPERATIONS</small><h3 data-i18n="systemSnapshot">نظرة على النظام</h3></div><span class="exec-pill" data-i18n="localData">بيانات محلية</span></div><div id="exOperations" class="exec-ops"></div><p class="exec-note" data-i18n="sampleNote">البيانات الأولية للتجربة، وتضاف إليها الفواتير المسجلة في هذا المتصفح. المخزون الأصلي تقديري؛ لا يمثل جرداً حياً.</p></article>
+            </div>
+          </div>
+        </section>
+        <section class="view-section active" id="view-pos">
+          <div class="pos-layout">
+            <div>
+              <div class="pos-cats">
+                <button class="cat-chip active" data-cat="all" data-i18n="catAll">الكل</button>
+                <button class="cat-chip" data-cat="Whisky">Whisky</button>
+                <button class="cat-chip" data-cat="Vodka">Vodka</button>
+                <button class="cat-chip" data-cat="Wine">Wine</button>
+                <button class="cat-chip" data-cat="Champagne">Champagne</button>
+              </div>
+              <div class="pos-grid" id="posGrid"></div>
+            </div>
+
+            <div class="glass-card neon-frame pos-cart">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="font-size:15px; font-weight:800;" data-i18n="cartTitle">فاتورة الكاشير</h3>
+                <button class="glass-btn danger" id="clearCartBtn" style="padding:5px 10px; font-size:11.5px;" data-i18n="btnClear">تفريغ</button>
+              </div>
+              <div class="cart-items" id="cartItems"></div>
+              <div class="cart-summary">
+                <div style="display:flex; justify-content:space-between;"><span data-i18n="subtotal">المجموع الفرعي</span><span id="subtotalVal">$0.00</span></div>
+                <div style="display:flex; justify-content:space-between;"><span data-i18n="tax">ضريبة (15%)</span><span id="taxVal">$0.00</span></div>
+                <div class="cart-total"><span data-i18n="total">الإجمالي</span><span id="totalVal">$0.00</span></div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button class="glass-btn" id="payCashBtn" data-i18n="payCash">دفع نقدي</button>
+                <button class="glass-btn primary" id="payCardBtn" data-i18n="payCard">بطاقة / POS</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view-section" id="view-activity">
+          <div class="kpi-grid">
+            <div class="glass-card neon-frame"><div class="kpi-label" data-i18n="kpiSales">مبيعات اليوم</div><div class="kpi-value" id="salesTotal">—</div><div class="kpi-trend">+14.2%</div></div>
+            <div class="glass-card neon-frame"><div class="kpi-label" data-i18n="kpiOrders">الفواتير المصدرة</div><div class="kpi-value" id="ordersCount">5</div><div class="kpi-trend">LIVE</div></div>
+          </div>
+          <div class="glass-card neon-frame table-wrap">
+            <table>
+              <thead><tr><th data-i18n="colOrder">رقم الفاتورة</th><th data-i18n="colProduct">الأصناف</th><th data-i18n="colBranch">الفرع</th><th data-i18n="colAmount">الإجمالي</th><th data-i18n="colStatus">الحالة</th></tr></thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view-section" id="view-wallet">
+          <div class="kpi-grid">
+            <div class="glass-card neon-frame"><div class="kpi-label" data-i18n="finBalance">الرصيد الإجمالي</div><div class="kpi-value" id="walletBalance">$246,800</div><div class="kpi-trend">+9.4%</div></div>
+            <div class="glass-card neon-frame"><div class="kpi-label" data-i18n="finCash">نقدي</div><div class="kpi-value" id="walletCash">$64,200</div><div class="kpi-trend">26%</div></div>
+            <div class="glass-card neon-frame"><div class="kpi-label" data-i18n="finCard">بطاقات</div><div class="kpi-value" id="walletCard">$182,600</div><div class="kpi-trend">74%</div></div>
+          </div>
+        </section>
+
+        <section class="view-section" id="view-schedule">
+          <div class="glass-card neon-frame table-wrap">
+            <table>
+              <thead><tr><th data-i18n="colTime">الموعد</th><th data-i18n="colSupplier">الشحنة</th><th data-i18n="colBranch">الفرع</th><th data-i18n="colStatus">الحالة</th></tr></thead>
+              <tbody>
+                <tr><td>10:30 AM</td><td>Macallan 18Y &amp; Glenfiddich</td><td data-i18n="branchDowntown">فرع بغداد</td><td><span class="tag green" data-i18n="statusArrived">وصلت</span></td></tr>
+                <tr><td>02:00 PM</td><td>Bordeaux Reserve</td><td data-i18n="branchMarina">فرع المارينا VIP</td><td><span class="tag amber" data-i18n="statusTransit">في الطريق</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view-section" id="view-messages">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+            <button class="glass-btn" id="markReadBtn" data-i18n="btnMarkRead">تحديد الكل كمقروء</button>
+          </div>
+          <div class="chat-list">
+            <div class="chat-item unread"><div class="avatar">ER</div><div><strong data-i18n="branchErbil">فرع أربيل</strong><p style="font-size:13px; color:var(--text-secondary);">نحتاج تحويل 30 زجاجة Johnnie Walker Blue.</p></div></div>
+            <div class="chat-item unread"><div class="avatar">MV</div><div><strong data-i18n="branchMarina">فرع المارينا VIP</strong><p style="font-size:13px; color:var(--text-secondary);">حجز صالة التذوق يوم الجمعة.</p></div></div>
+          </div>
+        </section>
+
+        <section class="view-section" id="view-branches">
+          <div class="glass-card neon-frame table-wrap">
+            <table>
+              <thead><tr><th data-i18n="colProduct">الصنف</th><th data-i18n="colBranch">الفرع</th><th data-i18n="colStock">المخزون</th><th data-i18n="colPrice">السعر</th></tr></thead>
+              <tbody id="inventoryBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view-section" id="view-reports">
+          <div class="glass-card neon-frame">
+            <p style="margin-bottom:12px;" data-i18n="repDesc">تصدير تقارير المبيعات والمخزون والضرائب لكل فرع.</p>
+            <button class="glass-btn primary" id="exportBtn" data-i18n="btnExport">تصدير التقرير</button>
+          </div>
+        </section>
+
+        <section class="view-section" id="view-settings">
+          <form id="settingsForm" class="settings-grid">
+            <div class="glass-card neon-frame settings-card">
+              <h3 data-i18n="systemHeading">إدارة النظام</h3>
+              <label class="field-group"><span data-i18n="companyName">اسم المجموعة</span><input class="glass-input" id="companyName" required maxlength="80"></label>
+              <label class="field-group"><span data-i18n="minimumAge">حد العمر</span><input class="glass-input" id="minimumAge" type="number" min="1" max="120" step="1" required></label>
+              <h3 data-i18n="currencyHeading">العملة والأسعار</h3>
+              <label class="field-group"><span data-i18n="currencyLabel">عملة النظام</span><select class="glass-select" id="currencySelect"><option value="USD">USD — $</option><option value="IQD">IQD — د.ع</option></select></label>
+              <label class="field-group"><span data-i18n="rateLabel">سعر الصرف: دينار لكل دولار</span><input class="glass-input" type="number" id="exchangeRate" min="0.01" max="10000000" step="0.01" required></label>
+              <p class="settings-caption" data-i18n="rateNote">سعر صرف يدوي يحدده السوبر أدمن. القيمة الأولية مثال وليست سعراً مباشراً من السوق.</p>
+              <button type="submit" class="glass-btn primary" id="saveSettingsBtn" data-i18n="btnSave">حفظ الإعدادات</button>
+            </div>
+            <div class="glass-card neon-frame settings-card">
+              <h3 data-i18n="priceHeading">تعديل أسعار المنتجات</h3>
+              <p class="settings-caption" data-i18n="priceNote">الأسعار المعروضة حسب العملة المختارة؛ تُحفظ جميع التغييرات مع زر الحفظ.</p>
+              <div id="priceEditor" style="display:grid;gap:10px"></div>
+              <h3 data-i18n="costHeading">تكلفة شراء المنتجات</h3><p class="settings-caption" data-i18n="costHelp">أدخل تكلفة الوحدة الفعلية لحساب مجمل الربح. اتركها فارغة إذا كانت غير معروفة.</p><div id="costEditor" style="display:grid;gap:10px"></div>
+            </div>
+            <div class="glass-card neon-frame settings-card">
+              <h3 data-i18n="accountsHeading">حسابات النظام</h3>
+              <p><strong>superadmin</strong> · <span data-i18n="superRole">السوبر أدمن — تحكم كامل</span></p>
+              <p><strong>general</strong> · <span data-i18n="generalRole">الجنرال — عرض فقط</span></p>
+              <p class="settings-caption" data-i18n="localNotice">هذا الملف يعمل محلياً. لحماية الصلاحيات في بيئة حقيقية يلزم خادم وقاعدة بيانات.</p>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (()=>{
+
+        /**
+         * تهيئة العناصر والمتغيرات الفيزيائية لمحاكاة الخيط الحر (Verlet Rope Physics)
+         */
+        const page = document.getElementById('loginOverlay');
+        const form = document.getElementById('loginForm');
+        const toggle = document.getElementById('lampToggle');
+        const canvas = document.getElementById('rope-canvas');
+        const ctx = canvas.getContext('2d');
+        const visible=()=>!page.classList.contains('hidden');
+        const anchorEl = document.getElementById('cord-anchor');
+
+        const NUM_NODES = 14;       // عدد عقد الخيط
+        const REST_LENGTH = 8.5;    // المسافة الطبيعية بين كل عقدتين
+        const NATURAL_LEN = (NUM_NODES - 1) * REST_LENGTH;
+        const PULL_THRESHOLD = 55;  // مسافة السحب المطلوبة لتشغيل/إطفاء اللمبة
+
+        let on = false;
+        let isDragging = false;
+        let draggedNodeIndex = -1;
+        let time = 0;
+
+        let anchor = { x: window.innerWidth / 2 - 45, y: 145 };
+        let pointerPos = { x: 0, y: 0 };
+        let nodes = [];
+        let lamp = { x: window.innerWidth / 2, y: 176 }; // موضع مصدر الضوء الفعلي (اللمبة)
+
+        /**
+         * توليد ذرات الغبار المتوهجة داخل مخروط الضوء
+         */
+        function createDustParticles() {
+            const container = document.getElementById('dust-container');
+            if (!container) return;
+            for (let i = 0; i < 32; i++) {
+                const mote = document.createElement('div');
+                mote.className = 'dust-mote';
+                const size = (Math.random() * 2.5 + 1.5).toFixed(1);
+                mote.style.width = `${size}px`;
+                mote.style.height = `${size}px`;
+                // توزيع الذرات داخل مثلث الشعاع فقط
+                const yf = Math.random() * 0.9 + 0.06;
+                mote.style.left = `${50 + (Math.random() * 2 - 1) * 60 * yf}%`;
+                mote.style.top = `${yf * 100}%`;
+                mote.style.setProperty('--dur', `${(Math.random() * 5 + 5).toFixed(1)}s`);
+                mote.style.setProperty('--delay', `${(Math.random() * -5).toFixed(1)}s`);
+                mote.style.setProperty('--dx', `${(Math.random() * 36 - 18).toFixed(0)}px`);
+                mote.style.setProperty('--dy', `${(Math.random() * -35 - 10).toFixed(0)}px`);
+                container.appendChild(mote);
+            }
+        }
+
+        /**
+         * تحديث أبعاد اللوحة وموقع نقطة تثبيت الخيط داخل تجويف اللمبة
+         */
+        function updateAnchorAndCanvas() {
+            if(!visible() || !ctx)return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (anchorEl) {
+                const rect = anchorEl.getBoundingClientRect();
+                anchor.x = rect.left + rect.width / 2;
+                anchor.y = rect.top + rect.height / 2;
+            }
+
+            // مصدر الضوء = اللمبة الفعلية، فيتبع المخروط والتوهج موضعها على أي شاشة
+            const bulbEl = page.querySelector('.lamp-bulb');
+            if (bulbEl) {
+                const b = bulbEl.getBoundingClientRect();
+                lamp.x = b.left + b.width / 2;
+                lamp.y = b.top + b.height * 0.45;
+                page.style.setProperty('--lamp-x', lamp.x + 'px');
+                page.style.setProperty('--lamp-y', lamp.y + 'px');
+            }
+        }
+
+        /**
+         * تهيئة عقد الخيط المتدلي من داخل المصباح
+         */
+        function initRope() {
+            updateAnchorAndCanvas();
+            nodes = [];
+            for (let i = 0; i < NUM_NODES; i++) {
+                const startX = anchor.x;
+                const startY = anchor.y + i * REST_LENGTH;
+                nodes.push({
+                    x: startX,
+                    y: startY,
+                    oldX: startX,
+                    oldY: startY
+                });
+            }
+        }
+
+        window.addEventListener('resize', updateAnchorAndCanvas);
+        page.addEventListener('scroll',updateAnchorAndCanvas,{passive:true});
+        // Tailwind والخط يُحمَّلان متأخرين فيتغير تخطيط المصباح: أعد الحساب عندها
+        if (window.ResizeObserver) new ResizeObserver(updateAnchorAndCanvas).observe(document.getElementById('lampHeader'));
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateAnchorAndCanvas);
+
+        /**
+         * توليد صوت نقرة ميكانيكية واقعية عند تشغيل أو إطفاء المصباح
+         */
+        let audioCtx = null;
+        function playClickSound(isTurningOn) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'triangle';
+                const baseFreq = isTurningOn ? 950 : 680;
+                osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.045);
+
+                gain.gain.setValueAtTime(0.32, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } catch (e) {
+                // تجاهل أخطاء الصوت في حال عدم دعم المتصفح
+            }
+        }
+
+        /**
+         * التحقق من قرب المؤشر أو اللمس من الخيط أو الكرة المتدلية
+         */
+        function getClosestNodeIndex(x, y) {
+            if (!nodes.length) return -1;
+            const bead = nodes[NUM_NODES - 1];
+            // أولوية كبيرة للكرة المعدنية في نهاية الخيط لتسهيل اللمس
+            if (Math.hypot(x - bead.x, y - bead.y) < 34) {
+                return NUM_NODES - 1;
+            }
+            // التحقق من باقي عقد الخيط
+            let minDist = 26;
+            let closestIdx = -1;
+            for (let i = 2; i < NUM_NODES; i++) {
+                const d = Math.hypot(x - nodes[i].x, y - nodes[i].y);
+                if (d < minDist) {
+                    minDist = d;
+                    closestIdx = i;
+                }
+            }
+            return closestIdx;
+        }
+
+        window.addEventListener('pointerdown', (e) => {
+            if(!visible() || e.target.closest('input,button,select'))return;
+            const idx = getClosestNodeIndex(e.clientX, e.clientY);
+            if (idx !== -1) {
+                e.preventDefault();
+                isDragging = true;
+                draggedNodeIndex = idx;
+                pointerPos.x = e.clientX;
+                pointerPos.y = e.clientY;
+                page.style.cursor = 'grabbing';
+            }
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if(!visible())return;
+            if (isDragging) {
+                e.preventDefault();
+                pointerPos.x = e.clientX;
+                pointerPos.y = e.clientY;
+            } else {
+                const idx = getClosestNodeIndex(e.clientX, e.clientY);
+                page.style.cursor = idx !== -1 ? 'grab' : '';
+            }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (!isDragging) return;
+            const pulledDown=Number.isFinite(e.clientY)&&e.clientY-anchor.y>NATURAL_LEN+PULL_THRESHOLD;
+            isDragging = false;
+            draggedNodeIndex = -1;
+            page.style.cursor = '';
+
+            // حساب مقدار التمدد العمودي للخيط عند الإفلات
+            const bead = nodes[NUM_NODES - 1];
+            const stretchY = Math.max(0, (bead.y - anchor.y) - NATURAL_LEN);
+
+            if (stretchY > PULL_THRESHOLD || pulledDown) {
+                setLit(!on,true);
+
+                // إعطاء دفعة ارتداد خفيفة عند التبديل
+                bead.oldY += 10;
+                bead.oldX += (Math.random() - 0.5) * 8;
+            }
+        });
+
+        window.addEventListener('pointercancel',()=>{isDragging=false;draggedNodeIndex=-1;page.style.cursor='';});
+
+        /**
+         * خطوة المحاكاة الفيزيائية (Verlet Integration + Constraints)
+         */
+        function stepPhysics() {
+            time += 0.025;
+            // نسيم هواء خفيف جداً يجعل الخيط يبدو حياً وحراً باستمرار
+            const ambientBreeze = Math.sin(time) * 0.035 + Math.cos(time * 0.6) * 0.02;
+
+            for (let i = 1; i < NUM_NODES; i++) {
+                if (isDragging && i === draggedNodeIndex) continue;
+
+                const node = nodes[i];
+                const vx = (node.x - node.oldX) * 0.965; // تخميد الحركة الأفقية (البندول)
+                const vy = (node.y - node.oldY) * 0.94;  // تخميد الارتداد العمودي
+
+                node.oldX = node.x;
+                node.oldY = node.y;
+
+                node.x += vx + ambientBreeze * (i / NUM_NODES);
+                node.y += vy + 0.55; // الجاذبية الأرضية
+            }
+
+            // معالجة السحب اليدوي مع تقييد أقصى تمدد حتى لا ينقطع الخيط
+            if (isDragging && draggedNodeIndex !== -1) {
+                const targetNode = nodes[draggedNodeIndex];
+                const maxAllowedDist = draggedNodeIndex * REST_LENGTH + 95;
+                const dx = pointerPos.x - anchor.x;
+                const dy = Math.max(8, pointerPos.y - anchor.y);
+                const dist = Math.hypot(dx, dy);
+
+                let clampedX = pointerPos.x;
+                let clampedY = anchor.y + dy;
+
+                if (dist > maxAllowedDist) {
+                    const ratio = maxAllowedDist / dist;
+                    clampedX = anchor.x + dx * ratio;
+                    clampedY = anchor.y + dy * ratio;
+                }
+
+                targetNode.x = clampedX;
+                targetNode.y = clampedY;
+                targetNode.oldX = clampedX;
+                targetNode.oldY = clampedY;
+            }
+
+            // حل قيود المسافة بين العقد (Constraint Relaxation) لإعطاء مرونة النابض
+            const stiffness = isDragging ? 0.55 : 0.85;
+            for (let iter = 0; iter < 10; iter++) {
+                nodes[0].x = anchor.x;
+                nodes[0].y = anchor.y;
+
+                for (let i = 0; i < NUM_NODES - 1; i++) {
+                    const n1 = nodes[i];
+                    const n2 = nodes[i + 1];
+
+                    const dx = n2.x - n1.x;
+                    const dy = n2.y - n1.y;
+                    const dist = Math.hypot(dx, dy) || 0.001;
+                    const diff = (dist - REST_LENGTH) / dist;
+
+                    const offsetX = dx * diff * 0.5 * stiffness;
+                    const offsetY = dy * diff * 0.5 * stiffness;
+
+                    if (i !== 0 && !(isDragging && i === draggedNodeIndex)) {
+                        n1.x += offsetX;
+                        n1.y += offsetY;
+                    }
+                    if (!(isDragging && (i + 1) === draggedNodeIndex)) {
+                        n2.x -= offsetX;
+                        n2.y -= offsetY;
+                    }
+                }
+            }
+        }
+
+        /**
+         * رسم الخيط المنحني والكرة المعدنية المتدلية بواقعية عالية
+         */
+        // شدة الإضاءة عند نقطة: قانون التربيع العكسي من اللمبة
+        function lightAt(x, y) {
+            if (!on) return 0;
+            const d = Math.hypot(x - lamp.x, y - lamp.y);
+            return 1 / (1 + (d / 150) ** 2);
+        }
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const warm = (dark, bright, k) => `rgb(${dark.map((v, i) => Math.round(lerp(v, bright[i], k))).join(',')})`;
+
+        function drawRope() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            if (!nodes.length) return;
+            const last = nodes[NUM_NODES - 1];
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(nodes[0].x, nodes[0].y);
+            for (let i = 1; i < NUM_NODES - 1; i++) {
+                const xc = (nodes[i].x + nodes[i + 1].x) / 2;
+                const yc = (nodes[i].y + nodes[i + 1].y) / 2;
+                ctx.quadraticCurveTo(nodes[i].x, nodes[i].y, xc, yc);
+            }
+            ctx.lineTo(last.x, last.y);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // حافة داكنة تعطي الخيط حجماً
+            ctx.lineWidth = 3.4;
+            ctx.strokeStyle = 'rgba(15, 9, 3, 0.55)';
+            ctx.stroke();
+
+            // لون الخيط حسب قربه من اللمبة
+            const g = ctx.createLinearGradient(anchor.x, anchor.y, last.x, last.y);
+            if (on) {
+                for (let st = 0; st <= 4; st++) {
+                    const t = st / 4;
+                    g.addColorStop(t, warm([70, 52, 32], [255, 236, 190], lightAt(lerp(anchor.x, last.x, t), lerp(anchor.y, last.y, t))));
+                }
+            } else {
+                g.addColorStop(0, '#3a342e');
+                g.addColorStop(0.5, '#6e6256');
+                g.addColorStop(1, '#8a7a6a');
+            }
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = g;
+            ctx.stroke();
+
+            // لمعة رفيعة تظهر فقط عند وجود ضوء
+            if (on) {
+                const mid = nodes[NUM_NODES >> 1];
+                ctx.lineWidth = 0.8;
+                ctx.strokeStyle = `rgba(255, 244, 214, ${0.45 * lightAt(mid.x, mid.y)})`;
+                ctx.stroke();
+            }
+
+            // الكرة المعدنية: اللمعة تتجه نحو اللمبة فعلياً
+            const R = 6.5;
+            const k = Math.min(1, 0.35 + 0.75 * lightAt(last.x, last.y));
+            let ux = lamp.x - last.x, uy = lamp.y - last.y;
+            const ul = Math.hypot(ux, uy) || 1;
+            ux /= ul; uy /= ul;
+            const hx = on ? last.x + ux * 2.6 : last.x - 2;
+            const hy = on ? last.y + uy * 2.6 : last.y - 2;
+            const bg = ctx.createRadialGradient(hx, hy, 0.8, last.x, last.y, R);
+            if (on) {
+                bg.addColorStop(0, warm([120, 100, 80], [255, 247, 220], k));
+                bg.addColorStop(0.5, warm([70, 50, 28], [224, 172, 96], k));
+                bg.addColorStop(1, warm([20, 14, 8], [120, 82, 34], k));
+            } else {
+                bg.addColorStop(0, '#b8a99a');
+                bg.addColorStop(0.6, '#6e6155');
+                bg.addColorStop(1, '#2b2520');
+            }
+            ctx.beginPath();
+            ctx.arc(last.x, last.y, R, 0, Math.PI * 2);
+            ctx.fillStyle = bg;
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        /**
+         * حلقة التحديث والرسم المستمرة
+         */
+        function animate() {
+            if(visible() && ctx && nodes.length){stepPhysics();drawRope();}
+            requestAnimationFrame(animate);
+        }
+
+        // تشغيل التهيئة والمحاكاة عند تحميل الصفحة
+        function setLit(value,sound=false){
+            on=value;page.classList.toggle('lit',on);form.inert=!on;
+            toggle.setAttribute('aria-pressed', String(on));
+            toggle.setAttribute('aria-label',document.documentElement.lang==='ar'?(on?'إطفاء المصباح':'تشغيل المصباح'):(on?'Switch off lamp':'Switch on lamp'));
+            if(sound)playClickSound(on);
+            if(on)document.getElementById('loginUsername').focus({preventScroll:true});
+        }
+        toggle.addEventListener('keydown',e=>{if(visible()&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setLit(!on,true);}});
+        window.vertixLamp={
+            open(){page.scrollTop=0;setLit(false);isDragging=false;draggedNodeIndex=-1;requestAnimationFrame(initRope);document.getElementById("loginLangBtn")?.focus({preventScroll:true});},
+            close(){setLit(false);isDragging=false;draggedNodeIndex=-1;page.style.cursor='';},
+            isLit(){return on;}
+        };
+        window.addEventListener('load', () => {
+            createDustParticles();
+            initRope();
+            if(ctx)animate();
+        });
+
+
+  })();
+  </script>
+  <script>
+    (() => {
+      const products = [
+        { id: 1, name: 'Macallan 18Y Double Cask', cat: 'Whisky', abv: '43%', price: 420 },
+        { id: 2, name: 'Johnnie Walker Blue Label', cat: 'Whisky', abv: '40%', price: 230 },
+        { id: 3, name: 'Grey Goose Vodka 1L', cat: 'Vodka', abv: '40%', price: 52 },
+        { id: 4, name: 'Belvedere Pure 700ml', cat: 'Vodka', abv: '40%', price: 48 },
+        { id: 5, name: 'Château Margaux 2018', cat: 'Wine', abv: '13.5%', price: 680 },
+        { id: 6, name: 'Dom Pérignon Vintage', cat: 'Champagne', abv: '12.5%', price: 290 }
+      ];
+
+      const orders = [
+        { id: '#VS-901', items: 'Macallan 18Y × 1', branch: 'marina', total: 483, method: 'Card' },
+        { id: '#VS-902', items: 'Grey Goose 1L × 3', branch: 'downtown', total: 179.4, method: 'Cash' },
+        { id: '#VS-903', items: 'Johnnie Walker Blue × 2', branch: 'erbil', total: 529, method: 'Card' },
+        { id: '#VS-904', items: 'Dom Pérignon × 1', branch: 'marina', total: 333.5, method: 'Card' },
+        { id: '#VS-905', items: 'Belvedere Pure × 2', branch: 'downtown', total: 110.4, method: 'Cash' }
+      ];
+
+      const i18n = {
+        ar: {
+          loginSub: 'تسجيل دخول الكاشير والإدارة', loginUser: 'البريد الإلكتروني / اسم المستخدم', loginPass: 'كلمة المرور',
+          btnLogin: 'دخول إلى النظام', btnSwitchUser: 'تبديل الحساب', brandSub: 'نظام الفروع والكاشير',
+          navPos: 'الكاشير (POS)', subPos: 'نقطة البيع • الحد الأدنى للعمر (+21)',
+          navActivity: 'النشاط والمبيعات', subActivity: 'ملخص الفواتير والمبيعات عبر الفروع',
+          navWallet: 'الخزينة والمالية', subWallet: 'الأرصدة النقدية والبطاقات',
+          navSchedule: 'جدول التوريدات', subSchedule: 'مواعيد وصول الشحنات',
+          secWorkspace: 'مساحة العمل', navMessages: 'رسائل الفروع', subMessages: 'طلبات التحويل والتواصل الداخلي',
+          navBranches: 'الفروع والمخزون', subBranches: 'مراقبة مخزون القبو', navReports: 'التقارير', subReports: 'تحليلات وتصدير البيانات',
+          navSettings: 'الإعدادات', subSettings: 'إعدادات النظام والعمر القانوني',
+          branchAll: 'جميع الفروع (3)', branchDowntown: 'فرع بغداد', branchErbil: 'فرع أربيل', branchMarina: 'فرع المارينا VIP',
+          catAll: 'الكل', cartTitle: 'فاتورة الكاشير', btnClear: 'تفريغ', subtotal: 'المجموع الفرعي', tax: 'ضريبة (15%)', total: 'الإجمالي',
+          payCash: 'دفع نقدي', payCard: 'بطاقة / POS', kpiSales: 'إجمالي المبيعات', kpiOrders: 'الفواتير المصدرة',
+          colOrder: 'رقم الفاتورة', colProduct: 'الأصناف', colBranch: 'الفرع', colAmount: 'الإجمالي', colStatus: 'الحالة',
+          colTime: 'الموعد', colSupplier: 'الشحنة', colStock: 'المخزون', colPrice: 'السعر',
+          finBalance: 'الرصيد الإجمالي', finCash: 'نقدي', finCard: 'بطاقات', statusArrived: 'وصلت', statusTransit: 'في الطريق',
+          btnMarkRead: 'تحديد الكل كمقروء', repDesc: 'تصدير تقارير المبيعات والمخزون والضرائب لكل فرع.', btnExport: 'تصدير التقرير', btnSave: 'حفظ الإعدادات',
+          langLabel: 'اللغة', nightMode: 'الوضع الليلي', logoutHint: 'تسجيل الخروج',
+          toastPaid: 'تم إتمام الفاتورة وإضافتها للمبيعات!', toastEmpty: 'الفاتورة فارغة!', toastRead: 'تم تحديد الرسائل كمقروءة',
+          toastExport: 'تم تجهيز التقرير!', toastSave: 'تم حفظ الإعدادات', toastLogin: 'مرحباً بك في Vertix Spirits', toastClosed: 'تم إغلاق القسم بالكامل'
+        },
+        en: {
+          loginSub: 'Cashier & Manager Sign In', loginUser: 'Email / Username', loginPass: 'Password',
+          btnLogin: 'Enter System', btnSwitchUser: 'Switch User', brandSub: 'Branches & POS Suite',
+          navPos: 'Cashier (POS)', subPos: 'Point of sale · Minimum age (+21)',
+          navActivity: 'Activity & Sales', subActivity: 'Invoices and sales summary across branches',
+          navWallet: 'Wallet & Finance', subWallet: 'Cash & card balances',
+          navSchedule: 'Supply Schedule', subSchedule: 'Incoming shipments schedule',
+          secWorkspace: 'WORKSPACE', navMessages: 'Branch Messages', subMessages: 'Stock transfers & internal chat',
+          navBranches: 'Branches & Cellar', subBranches: 'Live cellar inventory', navReports: 'Reports', subReports: 'Analytics & exports',
+          navSettings: 'Settings', subSettings: 'System & age settings',
+          branchAll: 'All Branches (3)', branchDowntown: 'Baghdad Branch', branchErbil: 'Erbil Branch', branchMarina: 'Marina VIP Branch',
+          catAll: 'All', cartTitle: 'POS Receipt', btnClear: 'Clear', subtotal: 'Subtotal', tax: 'Tax (15%)', total: 'Total',
+          payCash: 'Cash Pay', payCard: 'Card / POS', kpiSales: 'Total Sales', kpiOrders: 'Invoices',
+          colOrder: 'Invoice #', colProduct: 'Items', colBranch: 'Branch', colAmount: 'Total', colStatus: 'Status',
+          colTime: 'Time', colSupplier: 'Shipment', colStock: 'Stock', colPrice: 'Price',
+          finBalance: 'Total Balance', finCash: 'Cash', finCard: 'Cards', statusArrived: 'Arrived', statusTransit: 'In Transit',
+          btnMarkRead: 'Mark All Read', repDesc: 'Export sales, inventory, and tax reports per branch.', btnExport: 'Export Report', btnSave: 'Save Settings',
+          langLabel: 'Language', nightMode: 'Night mode', logoutHint: 'Sign out',
+          toastPaid: 'Invoice completed and recorded!', toastEmpty: 'Cart is empty!', toastRead: 'Messages marked as read',
+          toastExport: 'Report prepared!', toastSave: 'Settings saved', toastLogin: 'Welcome to Vertix Spirits', toastClosed: 'Panel closed completely'
+        }
+      };
+
+      Object.assign(i18n.ar,{loginNote:'نسخة محلية • صلاحيات داخل واجهة المتصفح.',loginInvalid:'اسم المستخدم أو كلمة المرور غير صحيحة.',readOnly:'حساب الجنرال • يمكنك مشاهدة جميع الأقسام وتصدير التقارير دون تعديل أو تسجيل عمليات.',denied:'هذه العملية متاحة للسوبر أدمن فقط.',systemHeading:'إدارة النظام',companyName:'اسم المجموعة',minimumAge:'حد العمر',currencyHeading:'العملة والأسعار',currencyLabel:'عملة النظام',rateLabel:'سعر الصرف: دينار لكل دولار',rateNote:'سعر صرف يدوي يحدده السوبر أدمن. القيمة الأولية مثال وليست سعراً مباشراً من السوق.',priceHeading:'تعديل أسعار المنتجات',priceNote:'الأسعار حسب العملة المختارة؛ تُحفظ مع زر الحفظ.',accountsHeading:'حسابات النظام',superRole:'السوبر أدمن · تحكم كامل',generalRole:'الجنرال · عرض فقط',localNotice:'هذا الملف يعمل محلياً. الحماية الحقيقية تتطلب خادماً وقاعدة بيانات.',invalidSettings:'تحقق من الأسعار وسعر الصرف والإعدادات.',noStorage:'تعذر حفظ البيانات في المتصفح.'});
+      Object.assign(i18n.en,{loginNote:'Local edition · Browser-interface permissions.',loginInvalid:'Incorrect username or password.',readOnly:'General account · View all sections and export reports, without modifying settings or recording transactions.',denied:'This action is available to Super Admin only.',systemHeading:'System management',companyName:'Group name',minimumAge:'Minimum age',currencyHeading:'Currency & prices',currencyLabel:'System currency',rateLabel:'Exchange rate: IQD per USD',rateNote:'Manual rate set by Super Admin. The initial value is an example, not a live market rate.',priceHeading:'Edit product prices',priceNote:'Prices are shown in the selected currency and saved with the settings.',accountsHeading:'System accounts',superRole:'Super Admin · Full control',generalRole:'General · Read only',localNotice:'This file runs locally. Real security requires a server and database.',invalidSettings:'Check prices, exchange rate, and settings.',noStorage:'Unable to save data in the browser.'});
+      const STORAGE='vertix.spirits.v6';
+      const defaults={currency:'USD',rate:1300,company:'Vertix Spirits Group',age:21,prices:{},costs:{},orders:null,readMessages:false};
+      const originalPrices=Object.fromEntries(products.map(p=>[p.id,p.price]));
+      let config={...defaults};
+      try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');if(saved && ['USD','IQD'].includes(saved.currency)&&Number.isFinite(saved.rate)&&saved.rate>0)config={...defaults,...saved};}catch{}
+      for(const p of products){const value=config.prices?.[p.id];if(Number.isFinite(value)&&value>=0)p.price=value;}
+      if(Array.isArray(config.orders)) orders.splice(0,orders.length,...config.orders);
+      let role=null;
+      const accountCredentials={superadmin:{password:'test1234super',role:'superadmin'},general:{password:'test1234general',role:'general'}};
+      function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(config));lastDashboardDataAt=new Date();return true;}catch{return false;}}
+      const canEdit=()=>role==='superadmin';
+      const guard=()=>canEdit()||(showToast('denied'),false);
+      const money=(usd,currency=config.currency,rate=config.rate)=>new Intl.NumberFormat('en-US',{style:'currency',currency,currencyDisplay:currency==='IQD'?'code':'symbol',minimumFractionDigits:currency==='IQD'?0:2,maximumFractionDigits:currency==='IQD'?0:2}).format(usd*(currency==='IQD'?rate:1));
+      const byId=id=>document.getElementById(id);
+      Object.assign(i18n.ar,{welcomeBack:'مرحباً بعودتك',lampSubtitle:'تمت إضاءة المكان. أدخل بياناتك للدخول إلى النظام.'});
+      Object.assign(i18n.en,{welcomeBack:'Welcome back',lampSubtitle:'The room is lit. Sign in to your workspace.'});
+      let lang = 'ar';
+      const displayRequested=(typeof location!=='undefined' && (location.hash==='#display'||new URLSearchParams(location.search).get('display')==='1'));
+      let currentView = 'pos';
+      let currentCat = 'all';
+      let currentBranch = 'all';
+      let cart = [];
+
+      const sidebar = document.getElementById('sidebar');
+      const mainPanel = document.getElementById('mainPanel');
+      const collapseBtn = document.getElementById('collapseBtn');
+      const navTrack = document.getElementById('navTrack');
+      const navHighlight = document.getElementById('navHighlight');
+      const branchesToggle = document.getElementById('branchesToggle');
+      const branchesSubmenu = document.getElementById('branchesSubmenu');
+      const branchFilter = document.getElementById('branchFilter');
+      const loginOverlay = document.getElementById('loginOverlay');
+      const toast = document.getElementById('toast');
+
+      const showToast = (key) => {
+        toast.textContent = i18n[lang][key] || key;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+      };
+
+      const branchName = (b) => {
+        const d = i18n[lang];
+        return b === 'downtown' ? d.branchDowntown : b === 'erbil' ? d.branchErbil : b === 'marina' ? d.branchMarina : d.branchAll;
+      };
+
+      function renderPOS() {
+        const list = products.filter(p => currentCat === 'all' || p.cat === currentCat);
+        document.getElementById('posGrid').innerHTML = list.map(p => `
+          <div class="bottle-card neon-frame" onclick="window.addToCart(${p.id})">
+            <div class="bottle-meta">${p.cat} • ABV ${p.abv}</div>
+            <div class="bottle-name">${p.name}</div>
+            <div class="bottle-price">${money(p.price)}</div>
+          </div>
+        `).join('');
+        renderCart();
+      }
+
+      window.addToCart = (id) => {
+        if(!guard())return;
+        const item = products.find(p => p.id === id);
+        if(!item)return;
+        const found = cart.find(c => c.id === id);
+        if (found) found.qty++;
+        else cart.push({ ...item, qty: 1 });
+        renderCart();
+      };
+
+      window.changeQty = (id, delta) => {
+        if(!guard())return;
+        const found = cart.find(c => c.id === id);
+        if (!found) return;
+        found.qty += delta;
+        if (found.qty <= 0) cart = cart.filter(c => c.id !== id);
+        renderCart();
+      };
+
+      function renderCart() {
+        const wrap = document.getElementById('cartItems');
+        if (!cart.length) {
+          wrap.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:24px; font-size:13px;">${lang === 'ar' ? 'اختر صنفاً لإضافته للفاتورة' : 'Select a bottle to add'}</div>`;
+        } else {
+          wrap.innerHTML = cart.map(c => `
+            <div class="cart-row">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</div>
+                <div style="font-size:11px; color:var(--text-muted);">${money(c.price * c.qty)}</div>
+              </div>
+              <div class="qty-controls">
+                <button class="qty-btn" onclick="window.changeQty(${c.id}, -1)">-</button>
+                <span>${c.qty}</span>
+                <button class="qty-btn" onclick="window.changeQty(${c.id}, 1)">+</button>
+              </div>
+            </div>
+          `).join('');
+        }
+        const sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
+        const tax = sub * 0.15;
+        document.getElementById('subtotalVal').textContent = money(sub);
+        document.getElementById('taxVal').textContent = money(tax);
+        document.getElementById('totalVal').textContent = money(sub + tax);
+      }
+
+      function checkout(method) {
+        if(!guard())return;
+        if (!cart.length) return showToast('toastEmpty');
+        const sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
+        const total = config.currency==='IQD' ? Math.round(sub*1.15*config.rate)/config.rate : +(sub * 1.15).toFixed(2);
+        orders.unshift({
+          id: '#VS-' + (Math.max(905,...orders.map(o=>Number(o.id.replace('#VS-',''))||0))+1),
+          items: cart.map(c => `${c.name} × ${c.qty}`).join(', '),
+          branch: currentBranch === 'all' ? 'downtown' : currentBranch,
+          total,net:sub,tax:total-sub,date:new Date().toISOString(),lines:cart.map(c=>({id:c.id,qty:c.qty,unitPrice:c.price,unitCost:Number.isFinite(config.costs?.[c.id])?config.costs[c.id]:null})),
+          method
+        });
+        config.orders=orders;
+        if(!persist()){orders.shift();return showToast('noStorage');}
+        cart = [];
+        renderCart();
+        renderActivity();renderOverview();
+        showToast('toastPaid');
+      }
+
+      function renderActivity() {
+        const filtered = orders.filter(o => currentBranch === 'all' || o.branch === currentBranch);
+        document.getElementById('ordersBody').innerHTML = filtered.map(o => `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.items}</td>
+            <td>${branchName(o.branch)}</td>
+            <td>${money(o.total)}</td>
+            <td><span class="tag ${o.method === 'Card' ? 'purple' : 'green'}">${o.method}</span></td>
+          </tr>
+        `).join('');
+        document.getElementById('ordersCount').textContent = filtered.length;
+        document.getElementById('ordersBadge').textContent = filtered.length;
+        const sum = filtered.reduce((a,b)=>a+b.total,0);
+        byId('salesTotal').textContent = money(sum);
+      }
+
+      function renderInventory() {
+        const rows = products.map(p => ({
+          name: p.name,
+          branch: p.id % 3 === 0 ? 'marina' : p.id % 2 === 0 ? 'erbil' : 'downtown',
+          stock: 8 + p.id * 5,
+          price: money(p.price)
+        })).filter(r => currentBranch === 'all' || r.branch === currentBranch);
+
+        document.getElementById('inventoryBody').innerHTML = rows.map(r => `
+          <tr><td><strong>${r.name}</strong></td><td>${branchName(r.branch)}</td><td>${r.stock}</td><td>${r.price}</td></tr>
+        `).join('');
+      }
+
+      function applyLang() {
+        const d = i18n[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langBadge').textContent = lang === 'ar' ? 'EN' : 'AR';
+        document.getElementById('loginLangBtn').textContent = lang === 'ar' ? 'EN' : 'AR';
+        byId('lampToggle').setAttribute('aria-label',lang==='ar'?(window.vertixLamp?.isLit()?'إطفاء المصباح':'تشغيل المصباح'):(window.vertixLamp?.isLit()?'Switch off lamp':'Switch on lamp'));
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          if (d[k]) el.textContent = d[k];
+        });
+        document.querySelectorAll('[data-placeholder-i18n]').forEach(el=>{const k=el.getAttribute('data-placeholder-i18n');if(d[k])el.placeholder=d[k];});
+        const titleMap = {
+          overview: ['navOverview','subOverview'], pos: ['navPos', 'subPos'], activity: ['navActivity', 'subActivity'], wallet: ['navWallet', 'subWallet'],
+          schedule: ['navSchedule', 'subSchedule'], messages: ['navMessages', 'subMessages'],
+          branches: ['navBranches', 'subBranches'], reports: ['navReports', 'subReports'], settings: ['navSettings', 'subSettings']
+        };
+        const [t, s] = titleMap[currentView] || titleMap.pos;
+        document.getElementById('pageTitle').textContent = d[t];
+        document.getElementById('pageSubtitle').textContent = d[s].replace('+21','+'+config.age);
+        byId('currencyChip').textContent=config.currency;
+        byId('walletBalance').textContent=money(246800);
+        byId('walletCash').textContent=money(64200);
+        byId('walletCard').textContent=money(182600);
+        byId('roleChip').textContent=role?(role==='superadmin'?d.superRole:d.generalRole):'';
+        byId('profileName').textContent=role==='general'?'General':'Super Admin';
+        document.querySelector('.brand-name').textContent=config.company;
+        renderActivity();
+        renderInventory();
+        renderPOS();renderOverview();
+      }
+
+      function moveHighlight(target) {
+        if (!target || !navTrack.contains(target)) return;
+        const tr = navTrack.getBoundingClientRect();
+        const ir = target.getBoundingClientRect();
+        navHighlight.style.transform = `translateY(${ir.top - tr.top}px)`;
+        navHighlight.style.height = `${ir.height}px`;
+        navHighlight.style.opacity = '1';
+      }
+
+      let activeItem = navTrack.querySelector('.nav-item.active');
+      navTrack.querySelectorAll('[data-highlight="true"]').forEach(item => {
+        item.addEventListener('mouseenter', () => moveHighlight(item));
+        item.addEventListener('click', () => {
+          if(!role)return;
+          const view = item.getAttribute('data-view');
+          const br = item.getAttribute('data-branch');
+
+          if (item === branchesToggle) {
+            const exp = branchesToggle.classList.toggle('expanded');
+            branchesSubmenu.classList.toggle('closed', !exp);
+          }
+
+          const isPanelOpen = !mainPanel.classList.contains('panel-closed');
+          const isSameActive = item === activeItem && isPanelOpen && !br;
+
+          // Second click on the same active button completely hides the panel (only spirits image remains)
+          if (isSameActive) {
+            mainPanel.classList.add('panel-closed');
+            item.classList.remove('active');
+            navHighlight.style.opacity = '0';
+            showToast('toastClosed');
+            return;
+          }
+
+          mainPanel.classList.remove('panel-closed');
+          if (br) { currentBranch = br; branchFilter.value = br; }
+          if (activeItem) activeItem.classList.remove('active');
+          item.classList.add('active');
+          activeItem = item;
+
+          if (view) {
+            currentView = view;
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            const targetSection = document.getElementById(`view-${view}`);
+            if (targetSection) targetSection.classList.add('active');
+            applyLang();
+          }
+
+          moveHighlight(activeItem);
+          setTimeout(() => moveHighlight(activeItem), 320);
+        });
+      });
+
+      collapseBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+        setTimeout(() => moveHighlight(activeItem), 460);
+      });
+
+      navTrack.addEventListener('mouseleave', () => {
+        if (activeItem && activeItem.classList.contains('active') && !mainPanel.classList.contains('panel-closed')) {
+          moveHighlight(activeItem);
+        } else {
+          navHighlight.style.opacity = '0';
+        }
+      });
+      window.addEventListener('resize', () => moveHighlight(activeItem));
+
+      document.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentCat = btn.getAttribute('data-cat');
+          renderPOS();
+        });
+      });
+
+      byId('clearCartBtn').addEventListener('click', () => { if(!guard())return; cart = []; renderCart(); });
+      document.getElementById('payCashBtn').addEventListener('click', () => checkout('Cash'));
+      document.getElementById('payCardBtn').addEventListener('click', () => checkout('Card'));
+
+      branchFilter.addEventListener('change', (e) => {
+        currentBranch = e.target.value;
+        renderActivity();
+        renderInventory();renderOverview();
+      });
+
+      const toggleLang = () => { lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); };
+      document.getElementById('langToggle').addEventListener('click', toggleLang);
+      document.getElementById('loginLangBtn').addEventListener('click', toggleLang);
+
+      const moonSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+      const sunSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line></svg>`;
+      document.getElementById('nightModeToggle').addEventListener('click', () => {
+        const n = document.body.classList.toggle('night-mode');
+        document.getElementById('themeIcon').innerHTML = n ? sunSVG : moonSVG;
+      });
+
+      function renderSettings(){
+        byId('companyName').value=config.company;
+        byId('minimumAge').value=config.age;
+        byId('currencySelect').value=config.currency;
+        byId('exchangeRate').value=config.rate;
+        rebuildPrices();
+      }
+      let priceDraftCurrency=config.currency,priceDraftRate=config.rate;
+      function rebuildPrices(values,costValues){
+        const currency=byId('currencySelect').value,rate=Number(byId('exchangeRate').value)||config.rate;
+        byId('priceEditor').innerHTML=products.map(p=>{
+          const usd=values?.[p.id]??p.price;
+          return `<label class="price-field"><span>${p.name}</span><input class="glass-input edit-price" data-product="${p.id}" data-base="${usd}" data-initial="${currency==='IQD'?Math.round(usd*rate):Number(usd.toFixed(2))}" aria-label="${p.name} (${currency})" type="number" min="0" step="any" required value="${currency==='IQD'?Math.round(usd*rate):Number(usd.toFixed(2))}" ${canEdit()?'':'disabled'}></label>`;
+        }).join('');
+        byId('costEditor').innerHTML=products.map(p=>{
+          const c=costValues?costValues[p.id]:config.costs?.[p.id],v=Number.isFinite(c)?(currency==='IQD'?Math.round(c*rate):Number(c.toFixed(2))):'';
+          return `<label class="price-field"><span>${p.name}</span><input class="glass-input edit-cost" data-product="${p.id}" data-base="${Number.isFinite(c)?c:''}" data-initial="${v}" aria-label="Cost ${p.name} (${currency})" type="number" min="0" step="any" placeholder="—" value="${v}" ${canEdit()?'':'disabled'}></label>`;
+        }).join('');
+        priceDraftCurrency=currency;priceDraftRate=rate;
+      }
+      function draftUSD(){
+        const values={};
+        document.querySelectorAll('.edit-price').forEach(el=>{const v=Number(el.value);if(el.value!==''&&Number.isFinite(v)&&v>=0)values[el.dataset.product]=v===Number(el.dataset.initial)?Number(el.dataset.base):v/(priceDraftCurrency==='IQD'?priceDraftRate:1);});
+        return values;
+      }
+      function draftCosts(){const values={};document.querySelectorAll('.edit-cost').forEach(el=>{const v=Number(el.value);if(el.value!==''&&Number.isFinite(v)&&v>=0)values[el.dataset.product]=el.dataset.initial!==''&&v===Number(el.dataset.initial)?Number(el.dataset.base):v/(priceDraftCurrency==='IQD'?priceDraftRate:1);});return values;}
+      byId('currencySelect').addEventListener('change',()=>{if(!guard())return;rebuildPrices(draftUSD(),draftCosts());});
+      byId('exchangeRate').addEventListener('change',()=>{if(!guard())return;if(byId('exchangeRate').checkValidity())rebuildPrices(draftUSD(),draftCosts());});
+      byId('settingsForm').addEventListener('submit',e=>{
+        e.preventDefault();if(!guard())return;
+        const currency=byId('currencySelect').value,rate=Number(byId('exchangeRate').value),company=byId('companyName').value.trim(),age=Number(byId('minimumAge').value),prices=draftUSD();
+        if(!['USD','IQD'].includes(currency)||!Number.isFinite(rate)||rate<=0||!company||!Number.isInteger(age)||age<1||age>120||products.some(p=>!Number.isFinite(prices[p.id])||prices[p.id]<0))return showToast('invalidSettings');
+        const old=config;config={...config,currency,rate,company,age,prices,costs:draftCosts()};
+        if(!persist()){config=old;return showToast('noStorage');}
+        products.forEach(p=>p.price=prices[p.id]);cart=cart.map(c=>({...c,price:prices[c.id]}));renderSettings();applyLang();showToast('toastSave');
+      });
+      function syncRole(){
+        const editable=canEdit();
+        document.body.classList.toggle('read-only',!editable);
+        byId('readonlyBanner').hidden=role!=='general';
+        ['clearCartBtn','payCashBtn','payCardBtn','markReadBtn','saveSettingsBtn','companyName','minimumAge','currencySelect','exchangeRate'].forEach(id=>byId(id).disabled=!editable);
+        byId('profileAvatar').textContent=role==='general'?'G':'SA';
+        renderSettings();applyLang();
+      }
+      function signedOut(){
+        leaveDisplay();role=null;cart=[];byId('appShell').inert=true;loginOverlay.classList.remove('hidden');byId('loginPassword').value='';byId('loginError').textContent='';syncRole();window.vertixLamp?.open();
+      }
+      byId('loginForm').addEventListener('submit',e=>{
+        e.preventDefault();
+        if(window.vertixLamp && !window.vertixLamp.isLit())return;
+        const key=byId('loginUsername').value.trim().toLowerCase(),account=Object.hasOwn(accountCredentials,key)?accountCredentials[key]:null;
+        if(!account||byId('loginPassword').value!==account.password){byId('loginError').textContent=i18n[lang].loginInvalid;return;}
+        role=account.role;cart=[];byId('loginPassword').value='';byId('loginError').textContent='';
+        currentBranch=(role==='general'||displayRequested)?'all':byId('loginBranchSelect').value;branchFilter.value=currentBranch;
+        window.vertixLamp?.close();loginOverlay.classList.add('hidden');byId('appShell').inert=false;mainPanel.classList.remove('panel-closed');
+        if(role==='general'||displayRequested)openOverview();else openView('pos');
+        syncRole();if(displayRequested)enterDisplay(false);
+        showToast('toastLogin');requestAnimationFrame(()=>moveHighlight(activeItem));
+      });
+      byId('openLoginBtn').addEventListener('click',signedOut);
+      byId('logoutBtn').addEventListener('click',signedOut);
+      function updateRead(){if(config.readMessages){document.querySelectorAll('.chat-item.unread').forEach(c=>c.classList.remove('unread'));byId('msgBadge').textContent='0';}}
+      byId('markReadBtn').addEventListener('click',()=>{
+        if(!guard())return;config.readMessages=true;if(!persist()){config.readMessages=false;return showToast('noStorage');}updateRead();showToast('toastRead');
+      });
+      byId('exportBtn').addEventListener('click',()=>{
+        if(!role)return;
+        const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';
+        const rows=[['Invoice','Items','Branch','Total','Currency','Method'],...orders.filter(o=>currentBranch==='all'||o.branch===currentBranch).map(o=>[o.id,o.items,branchName(o.branch),config.currency==='IQD'?Math.round(o.total*config.rate):o.total.toFixed(2),config.currency,o.method])];
+        const csv='\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n');
+        const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='vertix-sales-'+config.currency+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('toastExport');
+      });
+            const overviewLabels={
+       ar:{navOverview:'لوحة الإدارة',subOverview:'لوحة متابعة شاملة للمبيعات والربحية',execLive:'لوحة متابعة محلية',execTitle:'رؤية شاملة لأداء أعمالك',execSub:'المبيعات والأرباح والفروع والفواتير في شاشة واحدة',popDisplay:'شاشة منفصلة',fullScreen:'ملء الشاشة',exitScreen:'خروج من العرض',execScope:'كامل سجل الفواتير المتاح',grossSales:'إجمالي التحصيل',includingTax:'شامل الضريبة',netSales:'صافي المبيعات',excludingTax:'دون الضريبة',grossProfit:'مجمل الربح',avgInvoice:'متوسط الفاتورة',taxAmount:'الضريبة المحصلة',branchPerformance:'أداء الفروع',paymentMix:'طرق التحصيل',bestProducts:'الأصناف الأكثر مبيعاً',unitsSold:'وحدات مباعة',profitDetails:'تفاصيل الربحية',invoiceDetails:'تفاصيل الفواتير',systemSnapshot:'نظرة على النظام',localData:'بيانات محلية',sampleNote:'البيانات الأولية للتجربة، وتضاف إليها الفواتير المسجلة في هذا المتصفح. المخزون الأصلي تقديري؛ لا يمثل جرداً حياً.',costHeading:'تكلفة شراء المنتجات',costHelp:'أدخل تكلفة الوحدة الفعلية لحساب مجمل الربح. اتركها فارغة إذا كانت غير معروفة.',costUnknown:'لم تُدخل تكاليف الشراء بعد',costPartial:'ربح جزئي لفواتير معلومة التكلفة',costEstimated:'يتضمن تقديرات بالتكلفة الحالية',costRecorded:'تكاليف مسجلة عند البيع',profitCoverage:'فواتير معلومة التكلفة',coveredRevenue:'صافي المبيعات معلومة التكلفة',costOfGoods:'تكلفة البضاعة المباعة',unknownCostRevenue:'مبيعات غير معلومة التكلفة',grossMargin:'هامش مجمل الربح',profitNote:'مجمل الربح = صافي المبيعات ناقص تكلفة البضاعة، قبل المصروفات التشغيلية. الفواتير القديمة تُقدّر بالتكاليف المدخلة حالياً عند غياب التكلفة المسجلة.',missingCostHint:'من الإعدادات، على السوبر أدمن إدخال تكاليف الوحدات حتى يظهر الربح.',cashLabel:'نقدي',cardLabel:'بطاقة',otherLabel:'أخرى',emptyRecords:'لا توجد فواتير في هذا النطاق.',catalogProducts:'أصناف الكتالوج',activeBranches:'الفروع في النطاق',catalogStock:'مخزون تقديري',lastUpdate:'آخر تحديث',popupBlocked:'تعذر فتح نافذة العرض. اسمح بالنوافذ المنبثقة أو استخدم ملء الشاشة.',displayDisclaimer:'يتحدث العرض عند مزامنة بيانات المتصفح نفسه.',estimateMarker:'تقديري',partialMarker:'جزئي',noData:'غير متاح',logoutDisplay:'تسجيل الخروج',activeCurrency:'العملة المعتمدة',activeRate:'سعر صرف الدينار لكل دولار',unreadMessages:'رسائل غير مقروءة',taxRate:'نسبة الضريبة',recentInvoice:'أحدث رقم فاتورة'},
+       en:{navOverview:'Executive Dashboard',subOverview:'Sales and gross-profit intelligence',execLive:'Local dashboard',execTitle:'Your business at a glance',execSub:'Sales, margins, branches and receipts in one view',popDisplay:'Separate display',fullScreen:'Full screen',exitScreen:'Exit display',execScope:'All available invoice records',grossSales:'Gross collections',includingTax:'Incl. tax',netSales:'Net sales',excludingTax:'Excl. tax',grossProfit:'Gross profit',avgInvoice:'Average invoice',taxAmount:'Tax collected',branchPerformance:'Branch performance',paymentMix:'Payment mix',bestProducts:'Best-selling products',unitsSold:'Units sold',profitDetails:'Profitability detail',invoiceDetails:'Invoice detail',systemSnapshot:'System snapshot',localData:'Local data',sampleNote:'Initial data is illustrative, plus receipts recorded in this browser. Original stock counts are illustrative, not a live inventory.',costHeading:'Unit purchase costs',costHelp:'Enter actual unit costs to calculate gross profit. Leave unknown costs blank.',costUnknown:'Purchase costs not entered',costPartial:'Partial profit for costed invoices',costEstimated:'Includes current-cost estimates',costRecorded:'Costs captured at sale',profitCoverage:'Costed invoices',coveredRevenue:'Costed net revenue',costOfGoods:'Cost of goods sold',unknownCostRevenue:'Uncosted net revenue',grossMargin:'Gross margin',profitNote:'Gross profit equals net sales less cost of goods, before operating expenses. Older sales use current cost estimates when no historical costs were captured.',missingCostHint:'Super Admin must enter unit costs in settings before profit can be calculated.',cashLabel:'Cash',cardLabel:'Card',otherLabel:'Other',emptyRecords:'No invoices in this scope.',catalogProducts:'Catalog products',activeBranches:'Branches in scope',catalogStock:'Illustrative stock',lastUpdate:'Last update',popupBlocked:'Could not open the display. Allow popups or use full screen.',displayDisclaimer:'Display refreshes with data synced in the same browser.',estimateMarker:'Estimated',partialMarker:'Partial',noData:'Unavailable',logoutDisplay:'Sign out',activeCurrency:'Active currency',activeRate:'IQD per USD',unreadMessages:'Unread messages',taxRate:'Tax rate',recentInvoice:'Highest invoice number'}
+      };
+      Object.assign(i18n.ar,overviewLabels.ar);Object.assign(i18n.en,overviewLabels.en);
+      const htmlEscape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const number=v=>new Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format(v);
+      const legacyLines={'#VS-901':[{id:1,qty:1}],'#VS-902':[{id:3,qty:3}],'#VS-903':[{id:2,qty:2}],'#VS-904':[{id:6,qty:1}],'#VS-905':[{id:4,qty:2}]};
+      function invoiceDetails(o){
+        const net=Number.isFinite(o.net)?o.net:(Number(o.total)||0)/1.15,tax=Number.isFinite(o.tax)?o.tax:(Number(o.total)||0)-net;
+        let lines=Array.isArray(o.lines)?o.lines : legacyLines[o.id];
+        if(!lines){
+          lines=String(o.items||'').split(', ').map(part=>{
+            const match=part.match(/^(.*?)\s*×\s*(\d+)$/),p=match&&products.find(p=>p.name===match[1].trim());
+            return p?{id:p.id,qty:Number(match[2])}:null;
+          });
+          if(lines.some(l=>l===null))lines=[];
+        }
+        let known=lines.length>0,estimated=false,cost=0,units=0;
+        lines.forEach(l=>{
+          const qty=Number(l.qty);if(!Number.isFinite(qty)||qty<=0){known=false;return;}units+=qty;
+          if(Number.isFinite(l.unitCost)&&l.unitCost>=0)cost+=l.unitCost*qty;
+          else if(Number.isFinite(config.costs?.[l.id])&&config.costs[l.id]>=0){cost+=config.costs[l.id]*qty;estimated=true;}
+          else known=false;
+        });
+        return {order:o,net,tax,lines,units,known,cost:known?cost:null,profit:known?net-cost:null,estimated:known&&estimated};
+      }
+      function overviewData(){
+        const rows=orders.filter(o=>currentBranch==='all'||o.branch===currentBranch).map(invoiceDetails);
+        const gross=rows.reduce((n,r)=>n+(Number(r.order.total)||0),0),net=rows.reduce((n,r)=>n+r.net,0),tax=rows.reduce((n,r)=>n+r.tax,0);
+        const known=rows.filter(r=>r.known),knownNet=known.reduce((n,r)=>n+r.net,0),cost=known.reduce((n,r)=>n+r.cost,0),profit=known.length?knownNet-cost:null;
+        const units=rows.reduce((n,r)=>n+r.units,0),estimated=known.some(r=>r.estimated),margin=known.length&&knownNet>0?profit/knownNet*100:null;
+        return {rows,gross,net,tax,known,knownNet,cost,profit,units,estimated,margin};
+      }
+      const setText=(id,v)=>{byId(id).textContent=v};
+      function dashboardClock(){
+        const locale=lang==='ar'?'ar-IQ':'en-US';
+        setText('overviewClock',new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'medium'}).format(new Date()));
+      }
+      let lastDashboardDataAt=new Date();
+      function barRows(rows,max,gold=false){
+        return rows.map(row=>`<div class="exec-bar-row"><div class="exec-bar-label"><span>${htmlEscape(row.label)}${row.detail?' · '+htmlEscape(row.detail):''}</span><strong>${htmlEscape(row.value)}</strong></div><div class="exec-bar-track"><div class="exec-bar-fill ${gold?'gold':''}" style="width:${Math.max(0,Math.min(100,max?100*row.amount/max:0))}%"></div></div></div>`).join('');
+      }
+      function detailRow(label,value){return `<div class="exec-detail-row"><span>${htmlEscape(label)}</span><strong>${htmlEscape(value)}</strong></div>`;}
+      function renderOverview(){
+        const d=i18n[lang],m=overviewData(),count=m.rows.length,covered=m.known.length,scope=currentBranch==='all'?['downtown','erbil','marina']:[currentBranch];
+        byId('overviewBranch').value=currentBranch;
+        setText('overviewCurrency',config.currency+' • '+d.localData);
+        setText('overviewUpdated',d.lastUpdate+' '+lastDashboardDataAt.toLocaleTimeString(lang==='ar'?'ar-IQ':'en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+        dashboardClock();
+        setText('exGross',money(m.gross));setText('exNet',money(m.net));setText('exTax',money(m.tax));
+        setText('exOrders',number(count));setText('exUnits',number(m.units)+' '+d.unitsSold);
+        setText('exAverage',money(count?m.gross/count:0));
+        setText('exProfit',m.profit===null?'—':money(m.profit));
+        byId('exProfit').classList.toggle('exec-negative',m.profit!==null&&m.profit<0);
+        const profitState=!covered?d.costUnknown:covered<count?d.costPartial:m.estimated?d.costEstimated:d.costRecorded;
+        setText('exProfitNote',profitState);
+        setText('exMargin',d.grossMargin+': '+(m.margin===null?'—':number(m.margin)+'%')+(covered<count&&covered?' · '+d.partialMarker:''));
+        setText('exCoverage',covered+'/'+count+' '+d.profitCoverage);
+        const branches=scope.map(b=>{const list=m.rows.filter(x=>x.order.branch===b),amount=list.reduce((a,x)=>a+(Number(x.order.total)||0),0);return{label:branchName(b),amount,value:money(amount),detail:list.length+' '+d.kpiOrders};}).sort((a,b)=>b.amount-a.amount);
+        byId('exBranches').innerHTML=barRows(branches,Math.max(0,...branches.map(b=>b.amount)));
+        const cash=m.rows.filter(x=>x.order.method==='Cash').reduce((a,x)=>a+(Number(x.order.total)||0),0),card=m.rows.filter(x=>x.order.method==='Card').reduce((a,x)=>a+(Number(x.order.total)||0),0),other=m.gross-cash-card;
+        const cashPc=m.gross?cash/m.gross*100:0,cardPc=m.gross?card/m.gross*100:0;
+        byId('exDonut').style.background=m.gross>0?`conic-gradient(#f2c987 0% ${cashPc}%,#5cdeca ${cashPc}% ${cashPc+cardPc}%,#9289c6 ${cashPc+cardPc}% 100%)`:'#ffffff12';
+        setText('exDonutTotal',money(m.gross));
+        byId('exPayments').innerHTML=detailRow('● '+d.cashLabel,money(cash)+' · '+number(cashPc)+'%')+detailRow('● '+d.cardLabel,money(card)+' · '+number(cardPc)+'%')+(other?detailRow(d.otherLabel,money(other)):'');
+        const totals={};m.rows.forEach(x=>x.lines.forEach(l=>{if(Number.isFinite(Number(l.qty)))totals[l.id]=(totals[l.id]||0)+Number(l.qty);}));
+        const ranked=Object.entries(totals).map(([id,qty])=>({label:products.find(p=>p.id===Number(id))?.name||id,amount:qty,value:number(qty)})).sort((a,b)=>b.amount-a.amount).slice(0,5);
+        byId('exProducts').innerHTML=ranked.length?barRows(ranked,ranked[0].amount,true):`<p class="exec-note">${htmlEscape(d.emptyRecords)}</p>`;
+        byId('exProfitDetails').innerHTML=detailRow(d.coveredRevenue,money(m.knownNet))+detailRow(d.costOfGoods,covered?money(m.cost):'—')+detailRow(d.grossProfit,m.profit===null?'—':money(m.profit))+detailRow(d.unknownCostRevenue,money(Math.max(0,m.net-m.knownNet)))+detailRow(d.grossMargin,m.margin===null?'—':number(m.margin)+'%');
+        setText('exCostMessage',(!covered?d.missingCostHint+' ':'')+d.profitNote);
+        byId('exInvoices').innerHTML=m.rows.length?m.rows.map(x=>`<tr><td><strong>${htmlEscape(x.order.id)}</strong></td><td>${htmlEscape(branchName(x.order.branch))}</td><td>${htmlEscape(x.order.items)}</td><td>${htmlEscape(money(x.net))}</td><td class="${x.profit<0?'exec-negative':''}">${x.profit===null?'—':htmlEscape(money(x.profit))+(x.estimated?' <small>('+htmlEscape(d.estimateMarker)+')</small>':'')}</td><td>${htmlEscape(money(x.order.total))}</td><td><span class="tag ${x.order.method==='Card'?'purple':'green'}">${htmlEscape(x.order.method==='Card'?d.cardLabel:x.order.method==='Cash'?d.cashLabel:d.otherLabel)}</span></td></tr>`).join(''):`<tr><td colspan="7">${htmlEscape(d.emptyRecords)}</td></tr>`;
+        const inventory=products.filter(p=>scope.includes(p.id%3===0?'marina':p.id%2===0?'erbil':'downtown'));
+        byId('exOperations').innerHTML=[[d.catalogProducts,inventory.length],[d.activeBranches,scope.length],[d.catalogStock,inventory.reduce((s,p)=>s+8+p.id*5,0)],[d.profitCoverage,covered+'/'+count],[d.activeCurrency,config.currency],[d.activeRate,number(config.rate)],[d.taxRate,'15%'],[d.recentInvoice,m.rows.length?m.rows.map(x=>x.order.id).sort((a,b)=>(Number(b.replace('#VS-',''))||0)-(Number(a.replace('#VS-',''))||0))[0]:'—']].map(([label,value])=>`<div class="exec-op"><small>${htmlEscape(label)}</small><strong>${htmlEscape(value)}</strong></div>`).join('');
+        const screenButton=byId('fullscreenBtn').querySelector('span');if(screenButton)screenButton.textContent=document.body.classList.contains('exec-display')?d.exitScreen:d.fullScreen;
+      }
+      function openView(view){
+        currentView=view;
+        if(activeItem)activeItem.classList.remove('active');
+        activeItem=view==='overview'?byId('overviewNav'):navTrack.querySelector('[data-view="'+view+'"]');
+        if(activeItem)activeItem.classList.add('active');
+        mainPanel.classList.remove('panel-closed');
+        document.querySelectorAll('.view-section').forEach(v=>v.classList.remove('active'));
+        byId('view-'+view).classList.add('active');
+      }
+      function openOverview(){openView('overview');}
+      function enterDisplay(requestFull=true){
+        if(!role)return;openOverview();document.body.classList.add('exec-display');applyLang();
+        if(requestFull&&document.documentElement.requestFullscreen){try{const task=document.documentElement.requestFullscreen();task?.catch(()=>{});}catch{}}
+      }
+      function leaveDisplay(){
+        document.body.classList.remove('exec-display');
+        if(document.fullscreenElement&&document.exitFullscreen){try{document.exitFullscreen()?.catch(()=>{});}catch{}}
+        if(role)renderOverview();
+      }
+      function exportOverview(){
+        if(!role)return;
+        const toCurrency=v=>v===null?'':config.currency==='IQD'?Math.round(v*config.rate):v.toFixed(2);
+        const rows=[['Invoice','Branch','Items','Net Sales','Tax','Cost','Gross Profit','Gross Total','Currency','Cost basis','Payment','Recorded at'],...overviewData().rows.map(x=>[x.order.id,branchName(x.order.branch),x.order.items,toCurrency(x.net),toCurrency(x.tax),toCurrency(x.cost),toCurrency(x.profit),toCurrency(x.order.total),config.currency,!x.known?'Unknown':x.estimated?'Estimated':'Recorded',x.order.method,x.order.date||''])];
+        const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+        const csv='\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n');
+        const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='vertix-executive-'+config.currency+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('toastExport');
+      }
+      byId('overviewBranch').addEventListener('change',e=>{if(!role)return;currentBranch=e.target.value;branchFilter.value=currentBranch;applyLang();});
+      byId('overviewExport').addEventListener('click',exportOverview);
+      byId('fullscreenBtn').addEventListener('click',()=>{if(document.body.classList.contains('exec-display'))leaveDisplay();else enterDisplay();});
+      byId('displayWindowBtn').addEventListener('click',()=>{
+        if(!role)return;
+        const url=new URL(location.href);url.hash='display';
+        const opened=window.open(url.href,'_blank','popup,width=1500,height=900');
+        if(!opened)return showToast('popupBlocked');try{opened.opener=null;}catch{}
+      });
+      document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('exec-display'))leaveDisplay();});
+      window.addEventListener('storage',e=>{
+        if(e.key!==STORAGE||!e.newValue)return;
+        try{const next=JSON.parse(e.newValue);if(!next||!['USD','IQD'].includes(next.currency)||!Number.isFinite(next.rate)||next.rate<=0)return;
+          config={...defaults,...next};for(const p of products){const n=config.prices?.[p.id];p.price=Number.isFinite(n)&&n>=0?n:originalPrices[p.id];}
+          if(Array.isArray(config.orders))orders.splice(0,orders.length,...config.orders);
+          cart=cart.map(c=>({...c,price:products.find(p=>p.id===c.id)?.price??c.price}));
+          lastDashboardDataAt=new Date();updateRead();if(role){renderSettings();applyLang();}
+        }catch{}
+      });
+      setInterval(()=>{if(role&&currentView==='overview')dashboardClock();},1000);
+
+      updateRead();syncRole();
+
+      renderPOS();
+      applyLang();
+      requestAnimationFrame(() => moveHighlight(activeItem));
+    })();
+  </script>
+</body>
+</html>
